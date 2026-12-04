@@ -117,9 +117,15 @@ Ficam em `normalizar_rotulo()` e `UNIR`, em `base_unificada.py`:
 | `1_extrair.py` | Roda o MediaPipe em cada vídeo e salva os landmarks brutos em `dados/landmarks/<classe>/<video>.npz` (cache; pula o que já existe) |
 | `2_treinar.py` | Carrega o cache, aplica augmentation, treina e salva `modelo_sinais.pt` (pesos + classes + n_features + duração da janela) |
 | `3_tempo_real.py` | Webcam com janela deslizante + suavização das predições |
+| `configuracoes.py` | Método CM: forma da mão no referencial da mão, classificador das 61 configurações (`ClassificadorCM`, `ReconhecedorCM`) e features dos sinais (`features_cm_por_frame`) |
+| `cm_1_extrair_hc.py` … `cm_4_tempo_real.py` | Método CM: mãos do LIBRAS-HC, classificador de configurações, treino dos sinais, câmera (ver "Método CM") |
+| `README.md` | Passo a passo para montar tudo numa máquina nova (ambiente, dados, os dois métodos, resultados) |
 | `GUIA.md` | Explicação conceitual completa do pipeline |
 | `preparacao/base_unificada.py` | Núcleo comum: leva qualquer base para a pasta unificada `dados/videos/` |
 | `preparacao/<fonte>_pre_tratamento.py` | Adaptador de cada base (rodar antes do passo 1; sem `--executar` é dry run) |
+| `preparacao/libras_hc_visualizar.py` | Lê os `.oni` do LIBRAS-HC sem OpenNI; gera mp4/mosaicos |
+
+**Máquina nova: seguir o [README.md](README.md)** (mantê-lo em dia ao mudar comandos, dados ou resultados).
 
 ```bash
 pip install -r requirements.txt
@@ -144,6 +150,13 @@ vídeo em `dados/brutos/_logs/<fonte>.csv`. Dry run por padrão; idempotente; `-
   4322984: 12 zips, 29 GB). Retoma downloads (HTTP Range), confere MD5, extrai **só** os vídeos RGB
   que o adaptador reconhece (usa os mesmos padrões `PADRAO_RGB/RGBD`) e apaga o zip
   (`--manter-zips`). Marcador `zips/<zip>.ok` evita baixar de novo.
+  **Zips > 4 GB do MINDS sem ZIP64** (criados no macOS; corrigido em 2026-12-04): o índice guarda as
+  posições módulo 2^32 e o `zipfile` do Python falhava com "Bad magic number" (só os zips 03 e 07,
+  menores, extraíam). `corrigir_offset_zip()` acha a posição real (assinatura + nome do cabeçalho
+  local) e recalcula o limite anti-"zip bomb" do Python 3.11+. O CRC continua conferido.
+  ⚠️ No modo `mover`, o adaptador do MINDS gera o manifesto só com o que está na origem naquele
+  momento: rodar em lotes (alguns zips agora, outros depois) deixa o manifesto (e a coluna
+  `sinalizador`) só com o último lote. Organizar com todos os vídeos na origem de uma vez.
 - `vlibrasil`: **kagglehub** (`davimedio01/v-librasil`, público, sem login), dataset inteiro
   (~10,9 GB, ~7 min a ~28 MB/s em 2026-11-24) em `dados/brutos/vlibrasil/`. Manual: `curl -L -o
   v-librasil.zip https://www.kaggle.com/api/v1/datasets/download/davimedio01/v-librasil`.
@@ -214,6 +227,40 @@ na máquina (`baixar_videos.py --fontes minds_libras_rgb`); sem eles sobram 13 c
   V-LIBRASIL ficam no treino (cada vídeo é uma pessoa a mais). Simulado pelos manifestos: treino
   1000 (50 x 20), teste 189 = 100 de `minds_12` (pessoa nova) + 89 repetições de pessoas do treino.
   O teste também escolhe o checkpoint (early stopping pela perda), o que deixa o número um pouco otimista.
+- Máquina Linux (2026-12-04): o `modelo_sinais.pt` de 2026-12-02 tinha sido treinado só com 188 vídeos
+  (pessoas 03 e 07; os outros zips do MINDS não extraíam) e sem teste. Corrigido: 1158 vídeos em
+  `dados/videos` e no cache (extração dos 970 novos: 9,2 min). O `modelo_sinais.pt` ainda é o antigo.
+
+## Método CM: configurações de mão -> sinais (2026-12-04, arquivos `cm_*` + `configuracoes.py`)
+Método novo, em paralelo ao original (que não foi alterado). Base: **LIBRAS-HC-RGBDS-2011** (VRI/UFPR;
+Porfirio et al., SMC 2013, DOI 10.1109/SMC.2013.274; uso não comercial citando o artigo), em
+`dados/brutos/LIBRAS-HC-RGBDS-2011/`: 61 configurações (tabela de Pimenta e Quadros, não a de 64 de
+Felipe), 6 pessoas x 2 tomadas, Kinect `.oni` (RGB em JPEGs dentro do arquivo; lido sem OpenNI por
+`preparacao/libras_hc_visualizar.py`). Arquivo `C<pessoa>_<tomada>_<Z>`: **Z (0-60) = figura Z+1**
+da Fig. 1.1 da dissertação (conferido visualmente em 2 sessões). 5 `.oni` vazios no pacote.
+```bash
+python cm_1_extrair_hc.py                          # mãos do HC -> dados/landmarks_hc (~4 min)
+python cm_2_treinar_configuracoes.py               # mede com a pessoa 6 fora
+python cm_2_treinar_configuracoes.py --pessoas-teste   # modelo final (todas) -> modelo_configuracoes.pt
+python cm_3_treinar_sinais.py [--cm-repr emb] [--com-originais]   # -> modelo_sinais_cm.pt
+python cm_4_tempo_real.py --modelo modelo_sinais_cm.pt          # webcam
+```
+- Classificador (MLP por frame) sobre a forma no **referencial da mão** (sem orientação; os atores
+  giram a mão) + ângulos das articulações + distâncias entre pontas. Espelho = trocar o sinal de z
+  nesse referencial (treino aleatório + **simetrização** na inferência: mesma configuração nas 2 mãos).
+  z multiplicado pela razão de aspecto (`mao_metrica`; `seq["aspecto"]`).
+  Pessoa nunca vista (6 rodadas): **~63% por frame, ~86% por vídeo**; erros entre configurações vizinhas.
+- Sinais: por frame, corpo (14) + rosto (posição, tamanho, inclinação) + por mão: presença, punho
+  no corpo, centro no rosto, distância ao rosto, **orientação** (eixos da mão) e **configuração**
+  (61 prob. ou 128 do embedding); + velocidade. Divisão, balanceamento, espelho e `ModeloSinais`
+  reaproveitados do `2_treinar.py`.
+- Câmera: `python cm_4_tempo_real.py --modelo modelo_sinais_cm.pt` (`--camera video.mp4` e
+  `--sem-janela` para testar sem webcam/monitor). O classificador de configurações vai DENTRO do
+  `modelo_sinais_cm.pt`; a tela mostra a configuração vista em cada mão. O `3_tempo_real.py` não lê
+  modelos CM (e vice-versa). Testado com vídeo em 2026-12-04; webcam real ainda não.
+- Comparação preliminar só com as pessoas 03 e 07 (treina numa, testa na outra; muito ruidosa):
+  original 27%/65% top-1, CM prob 33%/69%, CM emb 45%/58%, CM+originais 31%/72%.
+  **Refazer com as 12 pessoas** (cache precisa ser extraído de novo: ver abaixo).
 
 ## ⚠️ Problema em aberto: 1069 classes, quase todas com 1 vídeo
 O pipeline atual foi pensado para poucas classes com vários vídeos. Com ~1 exemplo por

@@ -1,0 +1,151 @@
+# Reconhecimento de sinais de Libras em tempo real
+
+Reconhece sinais **dinâmicos** de Libras pela webcam a partir de landmarks do MediaPipe (mãos, corpo
+e rosto). Há dois métodos, que usam o mesmo cache de landmarks:
+
+| Método | Scripts | O que o modelo de sinais vê em cada frame |
+|---|---|---|
+| **Original** | `1_extrair.py`, `2_treinar.py`, `3_tempo_real.py` | os pontos das mãos, do corpo e do rosto |
+| **CM** (configurações de mão) | `cm_1` a `cm_4` + `configuracoes.py` | a **configuração** de cada mão (uma das 61 do LIBRAS-HC), a posição e a orientação de cada mão e a posição do rosto |
+
+Este README é o passo a passo para montar tudo numa máquina nova. O porquê das escolhas está no
+[GUIA.md](GUIA.md), e as decisões e o estado do projeto estão no [CLAUDE.md](CLAUDE.md).
+
+> **Branch `testes`:** usa só os **20 sinais do MINDS-Libras** ([classes_ativas.txt](classes_ativas.txt)).
+> Para esses passos, a única base de sinais obrigatória é o MINDS-Libras (câmera Canon).
+
+---
+
+## 1. Ambiente
+
+Testado no Linux (Debian 12, Python 3.11) e no Windows, com GPU NVIDIA. Sem GPU também funciona,
+só que o treino fica mais lento.
+
+```bash
+git clone <repositório> libras_simples && cd libras_simples
+git checkout testes
+python3.11 -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+- **PyTorch com GPU:** o `pip install torch` padrão no Windows instala a versão **só CPU**. Com placa
+  NVIDIA, veja a "CUDA Version" no `nvidia-smi` e instale a versão correspondente, por exemplo
+  `pip install torch --index-url https://download.pytorch.org/whl/cu132`. Para conferir:
+  `python -c "import torch; print(torch.cuda.is_available())"`.
+- **MediaPipe:** usa a API Tasks (testado com o 1.2.3). Os modelos `.task` são baixados sozinhos para
+  `modelos_mediapipe/` na primeira execução. Os avisos `INFO`/`WARNING` que ele imprime são normais.
+- **Espaço em disco:** cerca de 60 GB livres para o download do MINDS. Depois de extrair, os zips podem
+  ser apagados.
+
+## 2. Dados
+
+Nada de dados vai para o git (só os manifestos, em `dados/manifestos/`). Tudo fica em `dados/`.
+
+### 2.1 MINDS-Libras (sinais; obrigatório)
+
+20 sinais × 12 pessoas × 5 repetições (UFMG, CC-BY-4.0, Zenodo 2667329, 12 zips, ~55 GB).
+
+```bash
+python preparacao/baixar_videos.py --fontes minds_libras_rgb                         # só mostra o plano
+python preparacao/baixar_videos.py --fontes minds_libras_rgb --executar --organizar  # baixa, extrai e organiza
+```
+
+- O download é retomado se cair, o MD5 de cada zip é conferido, e só os vídeos RGB da câmera Canon são
+  extraídos. Por padrão, cada zip é apagado depois de extraído; `--manter-zips` mantém os zips.
+- **Rode o `--organizar` com todos os zips já extraídos, de uma vez.** O organizador gera o
+  manifesto, que traz a coluna `sinalizador` usada para separar o teste por pessoa, a partir do que
+  está na pasta de extração naquele momento. Organizar em lotes deixaria o manifesto só com o último
+  lote.
+- Resultado esperado: `dados/videos/<sinal>/minds_libras_rgb__s<NN>_<sinal>_r<n>.mp4`, com 1158
+  vídeos em 20 pastas.
+- Zips de mais de 4 GB desse pacote foram criados sem ZIP64. O script já trata isso
+  (`corrigir_offset_zip`). Um "Bad magic number" significa uma versão antiga do script.
+
+Outras bases (Incluir Tecnologia, V-LIBRASIL, MINDS Kinect e o catálogo MALTA) são usadas na branch
+principal. Para baixá-las, rode `python preparacao/baixar_videos.py`; os detalhes estão no CLAUDE.md.
+
+### 2.2 LIBRAS-HC-RGBDS-2011 (configurações de mão; só para o método CM)
+
+61 configurações de mão × 6 pessoas × 2 tomadas, gravadas com Kinect (VRI/UFPR, cerca de 9 GB).
+[Página do dataset](https://web.inf.ufpr.br/vri/databases/brazilian-sign-language-libras-hand-configurations-database/).
+O uso é **não comercial**, citando: A. J. Porfirio, K. L. Wiggers, L. E. S. Oliveira, D. Weingaertner,
+*LIBRAS Sign Language Hand Configuration Recognition Based on 3D Meshes*, IEEE SMC 2013,
+[DOI 10.1109/SMC.2013.274](https://doi.org/10.1109/SMC.2013.274).
+
+```bash
+mkdir -p dados/brutos
+curl -L -o dados/brutos/LIBRAS-HC-RGBDS-2011.tar http://www.inf.ufpr.br/vri/databases/LIBRAS-HC-RGBDS-2011.tar
+tar -xf dados/brutos/LIBRAS-HC-RGBDS-2011.tar -C dados/brutos/
+ls dados/brutos/LIBRAS-HC-RGBDS-2011/      # C1_1.tar.gz ... C6_2.tar.gz (12 arquivos)
+```
+
+Se o `tar` criar a pasta com outro nome, renomeie para `dados/brutos/LIBRAS-HC-RGBDS-2011/`. Os
+`C*.tar.gz` **não** precisam ser extraídos, porque os scripts leem direto deles. Depois de conferir,
+o `.tar` original pode ser apagado.
+
+- Os vídeos são `.oni` (OpenNI), mas os scripts tiram a imagem colorida sem precisar do OpenNI.
+- Numeração: no arquivo `C<pessoa>_<tomada>_<Z>`, Z vai de 0 a 60 e corresponde à **figura Z+1** da
+  tabela de Pimenta e Quadros (Fig. 1.1 da
+  [dissertação de Porfirio, 2013](http://www.inf.ufpr.br/vri/alumni/2013-AndresPorfirio/pos-defesa-2013-03-26.pdf)).
+  Os scripts mostram `CM <Z+1>`.
+- 5 vídeos do pacote estão vazios (`C1_1_6`, `_35`, `_42`, `C3_1_3`, `C4_2_33`) e são pulados.
+
+Para ver os vídeos (gera mp4 e mosaicos em `dados/brutos/LIBRAS-HC-RGBDS-2011/visualizar/`):
+
+```bash
+python preparacao/libras_hc_visualizar.py --arquivos C1_1 --mosaico   # 1 imagem com as 61 configurações
+python preparacao/libras_hc_visualizar.py --arquivos C1_1 --configs 2  # vídeo mp4
+```
+
+## 3. Método original
+
+```bash
+python 1_extrair.py                   # MediaPipe em cada vídeo -> dados/landmarks/ (cache; ~9 min/970 vídeos)
+python 2_treinar.py                   # -> modelo_sinais.pt (~2-3 min na GPU)
+python 3_tempo_real.py --modelo modelo_sinais.pt
+```
+
+- O `1_extrair.py` pula o que já está no cache e refaz só os arquivos de versão antiga.
+- O `2_treinar.py` usa, por padrão, exatamente 50 vídeos por classe no treino e manda o resto para o
+  teste, com a pessoa `minds_12` inteira fora do treino. O relatório final mostra o top-1 e o top-5
+  por grupo; o número que importa é o **"pessoas novas"**.
+- No `3_tempo_real.py`, `q` sai e `c` limpa a frase. Capture a câmera em 640×480 para ter um fps bom.
+
+## 4. Método CM (configurações de mão)
+
+Precisa do cache do passo 3 (`dados/landmarks/`) e do LIBRAS-HC (2.2).
+
+```bash
+python cm_1_extrair_hc.py                              # mãos do LIBRAS-HC -> dados/landmarks_hc/ (~4 min)
+python cm_2_treinar_configuracoes.py                   # mede o classificador (pessoa 6 fora do treino)
+python cm_2_treinar_configuracoes.py --pessoas-teste   # modelo final, com as 6 pessoas -> modelo_configuracoes.pt
+python cm_3_treinar_sinais.py                          # -> modelo_sinais_cm.pt
+python cm_4_tempo_real.py --modelo modelo_sinais_cm.pt
+```
+
+- `cm_2`: treina o classificador das 61 configurações (uma mão, um frame). Rode **primeiro sem**
+  `--pessoas-teste` para ver a acurácia em alguém novo e **depois com** `--pessoas-teste` vazio para
+  gerar o modelo usado nos passos seguintes.
+- `cm_3`: mesmos argumentos do `2_treinar.py`, mais:
+  - `--cm-repr emb`: usa o vetor interno de 128 valores do classificador em vez das 61 probabilidades;
+  - `--com-originais`: acrescenta as features do método original.
+- `cm_4`: o classificador de configurações vai dentro do `modelo_sinais_cm.pt`, e a tela mostra a
+  configuração vista em cada mão. Para testar sem webcam:
+  `--camera video.mp4 --sem-janela`.
+
+## 5. Resultados
+
+_(preenchido após a comparação; ver seção "Resultados" abaixo quando disponível)_
+
+## 6. Problemas conhecidos
+
+- **"Bad magic number" ao extrair o MINDS:** versão antiga do `baixar_videos.py`. Atualize e rode
+  de novo; zips já baixados não são baixados outra vez.
+- **Manifesto do MINDS com menos de 1158 linhas:** a organização foi feita em lotes. Coloque todos os
+  vídeos de volta em `dados/brutos/minds_libras_rgb/extracted/`, nos caminhos da coluna
+  `arquivo_original` do manifesto versionado, e organize de novo de uma vez.
+- **`3_tempo_real.py` recusa o modelo:** o modelo foi treinado com outro conjunto de features. Treine
+  de novo. Modelos CM só abrem no `cm_4_tempo_real.py`, e vice-versa.
+- **Webcam real:** os dois scripts de tempo real foram testados com vídeos no lugar da câmera; com
+  webcam ainda não.

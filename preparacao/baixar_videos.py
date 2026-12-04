@@ -44,6 +44,7 @@ o mesmo sha256 do pacote original (incluir_tecnologia.tar.gz). O conteúdo é o 
 pacote original estiver disponível, prefira-o (o adaptador aceita o .tar.gz direto).
 """
 import argparse
+import bisect
 import collections
 import csv
 import hashlib
@@ -273,11 +274,50 @@ def plano_minds(fonte):
     return falta, len(zips) - len(falta)
 
 
+def corrigir_offset_zip(arq, info, tamanho):
+    """
+    Zips do MINDS com mais de 4 GB foram criados (no macOS) SEM ZIP64: no índice do zip, a posição
+    de cada arquivo fica guardada em 32 bits, ou seja, "módulo 2^32". O zipfile do Python nota que o
+    índice está 2^32 bytes depois do que diz e soma essa diferença a TODAS as posições: as dos
+    arquivos que estão depois dos 4 GB ficam certas; as dos que estão antes, erradas ("Bad magic
+    number for file header"). O `unzip` do sistema lê com um aviso.
+    Correção: testa as posições possíveis (posição mod 2^32 + k * 2^32) e fica com a que tem a
+    assinatura de cabeçalho local (PK\\x03\\x04) E o mesmo nome de arquivo. Zip normal: a primeira
+    tentativa já é a posição original, nada muda.
+    """
+    base = info.header_offset % 2**32
+    candidatas = [info.header_offset] + [base + k * 2**32 for k in range(tamanho // 2**32 + 1)]
+    nome = info.orig_filename.encode("utf-8" if info.flag_bits & 0x800 else "cp437")
+    for pos in candidatas:
+        if pos + 30 > tamanho:
+            continue
+        arq.seek(pos)
+        cab = arq.read(30)
+        if cab[:4] != b"PK\x03\x04":
+            continue
+        n_nome = int.from_bytes(cab[26:28], "little")
+        if arq.read(n_nome) == nome:
+            info.header_offset = pos
+            return
+    raise zipfile.BadZipFile(f"não achei o cabeçalho de {info.filename}")
+
+
 def extrair_minds(caminho_zip, chave, destino):
     """Extrai do zip só os vídeos que o adaptador do MINDS reconhece. Devolve quantos."""
     padrao = minds.PADRAO_RGB if chave == "rgb" else minds.PADRAO_RGBD
     n = 0
-    with zipfile.ZipFile(caminho_zip) as z:
+    tamanho = os.path.getsize(caminho_zip)
+    with zipfile.ZipFile(caminho_zip) as z, open(caminho_zip, "rb") as bruto:
+        for info in z.infolist():
+            corrigir_offset_zip(bruto, info, tamanho)
+        # O Python (3.11.4+/3.12) guarda onde cada arquivo TERMINA (= início do próximo) para
+        # detectar "zip bomb" (entradas sobrepostas). Esse limite foi calculado com as posições
+        # erradas: recalcula com as corrigidas, mantendo a proteção.
+        posicoes = sorted(i.header_offset for i in z.infolist())
+        for info in z.infolist():
+            if hasattr(info, "_end_offset"):
+                k = bisect.bisect_right(posicoes, info.header_offset)
+                info._end_offset = posicoes[k] if k < len(posicoes) else z.start_dir
         for info in z.infolist():
             m = re.search(r"Sinalizador\d{2}/.*", info.filename.replace("\\", "/"))
             if info.is_dir() or not m or not padrao.fullmatch(m.group(0)):
