@@ -1,0 +1,52 @@
+Dispositivo: cuda (NVIDIA GeForce RTX 5060) | workers: 8
+1078 classes, 2345 vídeos {'incluir_tecnologia': 1187, 'minds_libras_rgb': 1158} | fora: ['minds_libras_rgbd']
+Treino: 2132 vídeos | validação: 213 (200 de pessoas novas, 13 outros)
+34496 amostras de treino por época (270 lotes de 128)
+Arquitetura: transformer | 605,246 parâmetros | seed 1
+época   1  perda 4.990  acc treino 21.22%  | val: perda 4.409  top-1 20.19%  top-5 43.19%  (10.2s)
+época   5  perda 1.345  acc treino 98.30%  | val: perda 1.979  top-1 79.34%  top-5 95.77%  (7.0s)
+época  10  perda 1.213  acc treino 99.28%  | val: perda 1.846  top-1 84.98%  top-5 95.31%  (6.9s)
+época  15  perda 1.167  acc treino 99.56%  | val: perda 1.632  top-1 88.73%  top-5 97.65%  (7.2s)
+época  20  perda 1.150  acc treino 99.64%  | val: perda 1.568  top-1 90.61%  top-5 96.71%  (7.3s)
+época  25  perda 1.140  acc treino 99.64%  | val: perda 1.532  top-1 92.96%  top-5 97.18%  (7.4s)
+época  30  perda 1.131  acc treino 99.74%  | val: perda 1.577  top-1 91.55%  top-5 97.18%  (6.9s)
+época  35  perda 1.125  acc treino 99.77%  | val: perda 1.525  top-1 91.55%  top-5 97.18%  (7.0s)
+época  40  perda 1.112  acc treino 99.90%  | val: perda 1.549  top-1 89.20%  top-5 97.18%  (6.9s)
+época  45  perda 1.109  acc treino 99.92%  | val: perda 1.466  top-1 91.55%  top-5 98.12%  (7.0s)
+época  50  perda 1.108  acc treino 99.87%  | val: perda 1.494  top-1 90.14%  top-5 97.18%  (6.9s)
+época  55  perda 1.101  acc treino 99.94%  | val: perda 1.522  top-1 89.67%  top-5 97.65%  (6.7s)
+época  60  perda 1.106  acc treino 99.87%  | val: perda 1.489  top-1 91.08%  top-5 97.65%  (7.0s)
+época  65  perda 1.098  acc treino 99.95%  | val: perda 1.512  top-1 88.26%  top-5 97.18%  (6.6s)
+época  70  perda 1.096  acc treino 99.95%  | val: perda 1.497  top-1 89.67%  top-5 97.65%  (7.0s)
+época  75  perda 1.093  acc treino 99.96%  | val: perda 1.403  top-1 94.37%  top-5 97.18%  (6.8s)
+época  80  perda 1.092  acc treino 99.96%  | val: perda 1.474  top-1 90.14%  top-5 97.18%  (7.0s)
+época  85  perda 1.087  acc treino 99.99%  | val: perda 1.396  top-1 95.31%  top-5 96.71%  (6.9s)
+época  90  perda 1.088  acc treino 99.96%  | val: perda 1.446  top-1 92.49%  top-5 97.18%  (6.8s)
+época  95  perda 1.085  acc treino 100.00%  | val: perda 1.449  top-1 92.02%  top-5 97.18%  (7.0s)
+época 100  perda 1.084  acc treino 99.99%  | val: perda 1.444  top-1 92.96%  top-5 97.18%  (7.0s)
+época 105  perda 1.084  acc treino 99.99%  | val: perda 1.446  top-1 91.55%  top-5 97.18%  (6.7s)
+época 110  perda 1.083  acc treino 99.99%  | val: perda 1.425  top-1 92.02%  top-5 97.18%  (6.9s)
+época 115  perda 1.082  acc treino 100.00%  | val: perda 1.433  top-1 92.49%  top-5 97.18%  (7.1s)
+época 120  perda 1.081  acc treino 100.00%  | val: perda 1.398  top-1 94.84%  top-5 97.18%  (6.8s)
+Parando: 30 épocas sem melhora (early stopping).
+
+Tempo total de treino: 14.1 min (122 épocas)
+Melhor perda val: 1.391 (época 92) -> /home/piedrorn/Documentos/projetos/libras_simples/experimentos/gru_vs_transformer/transformer_v0102.pt
+Janela da câmera: 2.27s (mediana da duração dos sinais)
+
+Validação do checkpoint salvo:
+  pessoas novas ['minds_01', 'minds_02']   200 vídeos  top-1 99.00%  top-5 100.00%
+  outros (gravação nova, sem id de pessoa)    13 vídeos  top-1 38.46%  top-5 61.54%
+  total                                213 vídeos  top-1 95.31%  top-5 97.65%
+
+Pares mais confundidos (verdadeiro -> previsto: vezes):
+  aluno -> rio de janeiro: 1
+  bala -> chorar: 1
+  biscoito -> mentira: 1
+  bom dia -> boa noite (2): 1
+  dormir -> dentro: 1
+  irmão -> cancelar: 1
+  mãe -> ciumento (2): 1
+  pai -> vovó: 1
+  telefone -> celular: 1
+  viajar -> barulho: 1

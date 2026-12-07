@@ -98,6 +98,18 @@ python preparacao/libras_hc_visualizar.py --arquivos C1_1 --mosaico   # 1 imagem
 python preparacao/libras_hc_visualizar.py --arquivos C1_1 --configs 2  # vídeo mp4
 ```
 
+### 2.3 LIBRAS-EQT-UECE (opcional; vocabulário de comparação de 65 classes)
+
+178 glosas de atendimento de companhia de energia, 5 informantes, cerca de 30 vídeos por glosa
+(1080p, CC BY-NC 4.0, citar a publicação). O adaptador lê a pasta extraída do pacote RGB e cria
+links em `dados/videos/` (só as 46 glosas de uma palavra, que viram 45 classes; `--com-frases`
+traz também as frases). O caminho padrão está em `ORIGEM`, no adaptador; use `--origem` se for outro.
+
+```bash
+python preparacao/eqt_uece_pre_tratamento.py --executar
+python 1_extrair.py --classes classes_ativas_65.txt --processos 6   # 20 do MINDS + 45 da EQT
+```
+
 ## 3. Método original
 
 ```bash
@@ -111,6 +123,11 @@ python 3_tempo_real.py --modelo modelo_sinais.pt
   teste, com a pessoa `minds_12` inteira fora do treino. O relatório final mostra o top-1 e o top-5
   por grupo; o número que importa é o **"pessoas novas"**.
 - No `3_tempo_real.py`, `q` sai e `c` limpa a frase. Capture a câmera em 640×480 para ter um fps bom.
+- Acompanhamento: os treinos (`2_treinar.py`, `cm_2`, `cm_3`) imprimem uma linha por época com
+  barra, métricas, ★ quando o checkpoint melhora, contagem do early stopping e tempo restante, e
+  gravam o mesmo em `~/.cache/claude-progress/libras-treino-<nome>.json`.
+- Memória: cada processo do `1_extrair.py` usa ~950 MB e cada worker do treino carrega o PyTorch.
+  Com 15 GB de RAM, use `--processos 6` na extração e no máximo 2 treinos de 4 workers ao mesmo tempo.
 
 ## 4. Método CM (configurações de mão)
 
@@ -136,7 +153,20 @@ python cm_4_tempo_real.py --modelo modelo_sinais_cm.pt
 
 ## 5. Resultados
 
-_(preenchido após a comparação; ver seção "Resultados" abaixo quando disponível)_
+Comparação pareada em `experimentos/original_vs_cm/` (`rodar.sh [20|65]`, depois `comparar.py [20|65]`):
+3 rodadas (5 no vocabulário 65), cada uma com pessoas diferentes só no teste; mesma divisão e mesmas seeds em todas as
+variantes. Top-1 médio na pessoa nunca vista (2026-12-06):
+
+| Variante | 20 classes (MINDS) | 65 classes: MINDS | 65 classes: EQT-UECE |
+|---|---|---|---|
+| original | 99,0% | 98,8% | 78,8% |
+| CM prob | 99,7% | 95,4% | **84,3%** |
+| CM emb | 98,0% | 97,8% | 76,6% |
+| CM + originais | 100% | 98,8% | 80,9% |
+
+Com 20 classes e 10+ pessoas no treino, tudo satura. Com 65 (5 rodadas, uma por pessoa da EQT-UECE),
+o CM prob ganha do original na EQT-UECE em 4 das 5 pessoas e empata na quinta, onde só há 4 pessoas
+no treino, e perde 3,4 pontos no MINDS. Relatório: [relatorios/](relatorios/). O teste também escolhe o checkpoint, o que infla todas as variantes por igual.
 
 ## 6. Problemas conhecidos
 

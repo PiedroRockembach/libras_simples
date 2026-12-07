@@ -1,0 +1,64 @@
+/* Visual da apresentação. Mesma paleta do documento de explicação:
+   tinta azul-marinho para títulos, ocre só para destacar o método CM e números-chave. */
+:root {
+  --tinta: #14213d;      /* títulos */
+  --texto: #1f2530;      /* corpo */
+  --suave: #5b6270;      /* legenda, rodapé */
+  --linha: #d9dce1;      /* bordas de tabela */
+  --fundo: #fbfbfa;
+  --ocre: #a8581a;       /* destaque (CM prob) */
+  --ocre-claro: #f4e9df;
+}
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'Fira Sans', sans-serif; color: var(--texto); -webkit-print-color-adjust: exact; }
+
+section {
+  width: 1280px; height: 720px; position: relative; overflow: hidden;
+  background: var(--fundo); padding: 56px 80px 48px; break-after: page;
+}
+.conteudo { height: 100%; display: flex; flex-direction: column; }
+
+h1 { font-size: 40px; font-weight: 600; color: var(--tinta); margin: 0 0 24px; line-height: 1.2; }
+h2 { font-size: 24px; font-weight: 600; color: var(--tinta); margin: 0 0 12px; }
+p, li { font-size: 24px; line-height: 1.45; }
+p { margin: 0 0 16px; }
+ul, ol { margin: 0 0 16px; padding-left: 28px; }
+li { margin-bottom: 8px; }
+li > ul { margin-top: 8px; }
+li li { font-size: 22px; }
+strong { font-weight: 600; color: var(--tinta); }
+em { font-style: normal; color: var(--ocre); font-weight: 600; }   /* *texto* = destaque em ocre */
+code { font-family: 'DejaVu Sans Mono', monospace; font-size: 0.85em; }
+
+pre { background: #f0f1f3; padding: 16px 20px; margin: 0 0 16px; border-radius: 4px; }
+pre code { font-size: 16px; line-height: 1.5; color: var(--tinta); }
+
+table { border-collapse: collapse; margin: 0 0 16px; font-size: 20px; }
+th { text-align: left; font-weight: 600; color: var(--tinta); border-bottom: 2px solid var(--tinta); padding: 8px 16px 8px 0; }
+td { border-bottom: 1px solid var(--linha); padding: 8px 16px 8px 0; vertical-align: top; font-variant-numeric: tabular-nums; }
+td.n, th.n { text-align: right; }
+
+img { max-width: 100%; }
+.nota { font-size: 18px; color: var(--suave); margin-top: auto; }
+
+.cols { display: flex; gap: 48px; align-items: flex-start; }
+.cols > div { flex: 1; }
+
+footer { position: absolute; right: 80px; bottom: 24px; font-size: 14px; color: var(--suave); }
+
+/* Capa */
+section.titulo .conteudo { justify-content: center; }
+section.titulo h1 { font-size: 48px; max-width: 920px; margin-bottom: 24px; }
+section.titulo p { font-size: 22px; color: var(--suave); margin: 0 0 8px; }
+section.titulo footer { display: none; }
+
+/* Número grande */
+.grande { font-size: 60px; font-weight: 600; color: var(--ocre); line-height: 1; margin: 8px 0 8px; }
+
+/* Fluxo do pipeline: etapas em linha, quebrando quando precisa */
+.fluxo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 12px; margin: 0 0 32px; }
+.fluxo span { font-size: 20px; color: var(--tinta); background: #eceef1; padding: 8px 12px; border-radius: 4px; }
+.fluxo i { font-style: normal; font-size: 20px; color: var(--suave); }
+.fluxo span:last-child { background: var(--ocre-claro); color: var(--ocre); font-weight: 600; }

@@ -34,6 +34,7 @@ from comum import (CLASSES_ATIVAS, PONTOS, VERSAO_CACHE, ModeloSinais, adicionar
                    carregar_npz, fatiar, features_por_frame, ler_classes_ativas, limpar,
                    reamostrar, recortar_parado, recortar_sem_maos)
 from configuracoes import ReconhecedorCM, features_cm_por_frame
+from progresso import Progresso
 
 # O 2_treinar.py não é importável pelo nome (começa com dígito): carregamos o arquivo como módulo
 # para REUSAR divisão, espelhamento, balanceamento e relatório exatamente como estão.
@@ -50,6 +51,7 @@ _spec.loader.exec_module(base)
 def carregar(pasta, reconhecedor, excluir_fontes=(), sinalizadores=None, ativas=None):
     sinalizadores = sinalizadores or {}
     brutas, antigos = [], 0
+    t0 = time.time()
     for classe in sorted(c for c in os.listdir(pasta) if os.path.isdir(os.path.join(pasta, c))
                          and (ativas is None or c in ativas)):
         for nome in sorted(os.listdir(os.path.join(pasta, classe))):
@@ -61,6 +63,8 @@ def carregar(pasta, reconhecedor, excluir_fontes=(), sinalizadores=None, ativas=
             seq["aspecto"] = np.full(len(seq["pose"]), meta["largura"] / meta["altura"], np.float32)
             seq = recortar_parado(recortar_sem_maos(seq))
             seq = reconhecedor.anotar(seq)
+            if len(brutas) % 250 == 249:
+                print(f"  carregando: {len(brutas) + 1} vídeos ({time.time() - t0:.0f}s, classe '{classe}')", flush=True)
             brutas.append((seq, classe, len(seq["pose"]) / meta["fps"],
                            f"{classe}/{nome}", sinalizadores.get(os.path.splitext(nome)[0])))
     if antigos:
@@ -177,11 +181,8 @@ def main():
         treino, val = base.dividir_fixo(amostras, args.videos_por_classe, args.val_sinalizadores)
     else:
         treino, val = base.dividir(amostras, args.frac_val, args.val_sinalizadores)
-    vistos = {a[4] for a in amostras if a[4]}
-    nova = np.array([amostras[i][4] in set(args.val_sinalizadores) for i in val], bool)
-    grupos = {f"pessoas novas {sorted(set(args.val_sinalizadores) & vistos)}": nova,
-              "outros (pessoa vista no treino ou sem id)": ~nova,
-              "total": np.ones(len(val), bool)}
+    grupos = base.grupos_teste(amostras, val, args.val_sinalizadores)
+    nova = next(iter(grupos.values()))
     print(f"Treino: {len(treino)} vídeos | teste: {len(val)} ({nova.sum()} de pessoas novas)")
 
     # Quantas configurações diferentes aparecem por vídeo? Ajuda a ler o que o modelo recebe.
@@ -212,8 +213,9 @@ def main():
     melhor, sem_melhora = float("inf"), 0
     duracao_janela = float(np.median([a[2] for a in amostras]))
     t_inicio = time.time()
+    prog = Progresso(f"treino {os.path.splitext(os.path.basename(args.saida))[0]}",
+                     args.epocas, args.paciencia)
     for ep in range(1, args.epocas + 1):
-        t_ep = time.time()
         modelo.train()
         tot, certos, n = 0.0, 0, 0
         for x, y in dl_treino:
@@ -229,11 +231,11 @@ def main():
             a1, a5 = base.acertos(top, yv)
         else:
             perda_val = tot / n
-        if ep % 5 == 0 or ep == 1:
-            print(f"época {ep:3d}  perda {tot / n:.3f}  acc treino {certos / n:.2%}"
-                  + (f"  | val: perda {perda_val:.3f}  top-1 {a1:.2%}  top-5 {a5:.2%}" if dl_val else "")
-                  + f"  ({time.time() - t_ep:.1f}s)")
-        if perda_val < melhor:
+        melhorou = perda_val < melhor
+        prog.epoca(ep, {"perda": tot / n, "acc treino": certos / n,
+                        **({"teste: perda": perda_val, "top-1": a1, "top-5": a5} if dl_val else {})},
+                   melhorou, 0 if melhorou else sem_melhora + 1)
+        if melhorou:
             melhor, sem_melhora = perda_val, 0
             estado = {k: v.detach().cpu() for k, v in modelo.state_dict().items()}
             torch.save({"estado": estado, "classes": classes, "n_features": n_features,
@@ -246,6 +248,7 @@ def main():
                 print(f"Parando: {args.paciencia} épocas sem melhora (early stopping).")
                 break
 
+    prog.fim()
     print(f"\nTempo total de treino: {(time.time() - t_inicio) / 60:.1f} min ({ep} épocas)")
     print(f"Melhor perda {'val' if dl_val else 'treino'}: {melhor:.3f} -> {args.saida}")
     if dl_val:

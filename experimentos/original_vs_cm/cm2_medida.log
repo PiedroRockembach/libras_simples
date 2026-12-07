@@ -1,0 +1,20 @@
+76439 frames de 727 vídeos | treino: 64191 frames (pessoas [1, 2, 3, 4, 5]) | teste: 12248 (pessoas [6])
+época   1  perda 2.754  | teste: frame top-1 46.9% top-3 74.3%  vídeo top-1 67.2%  (1s)
+época   5  perda 1.898  | teste: frame top-1 60.9% top-3 83.2%  vídeo top-1 86.1%  (3s)
+época  10  perda 1.728  | teste: frame top-1 61.7% top-3 84.2%  vídeo top-1 86.1%  (5s)
+época  15  perda 1.645  | teste: frame top-1 64.1% top-3 84.4%  vídeo top-1 89.3%  (7s)
+época  20  perda 1.591  | teste: frame top-1 64.0% top-3 85.3%  vídeo top-1 86.9%  (9s)
+época  25  perda 1.549  | teste: frame top-1 65.1% top-3 85.5%  vídeo top-1 91.0%  (11s)
+época  30  perda 1.521  | teste: frame top-1 64.4% top-3 85.4%  vídeo top-1 88.5%  (13s)
+época  35  perda 1.495  | teste: frame top-1 65.9% top-3 85.8%  vídeo top-1 89.3%  (15s)
+época  40  perda 1.479  | teste: frame top-1 66.0% top-3 86.2%  vídeo top-1 91.0%  (17s)
+época  45  perda 1.465  | teste: frame top-1 65.9% top-3 86.1%  vídeo top-1 89.3%  (20s)
+época  50  perda 1.454  | teste: frame top-1 66.6% top-3 86.2%  vídeo top-1 90.2%  (22s)
+época  55  perda 1.449  | teste: frame top-1 66.1% top-3 86.2%  vídeo top-1 89.3%  (24s)
+época  60  perda 1.449  | teste: frame top-1 66.3% top-3 86.2%  vídeo top-1 89.3%  (26s)
+
+Salvo em /home/piedrorn/Documentos/projetos/libras_simples/experimentos/original_vs_cm/configuracoes_medida.pt (treinado com as pessoas [1, 2, 3, 4, 5])
+
+Teste (pessoas [6], nunca vistas): frame top-1 66.3%, top-3 86.2% | vídeo top-1 89.3% (122 vídeos)
+Piores configurações (acerto por frame): CM 19 7%, CM 60 11%, CM 18 24%, CM 43 25%, CM 11 30%, CM 25 35%, CM 17 42%, CM 54 44%, CM 44 47%, CM 45 51%
+Mais confundidas (frames): CM 60->CM 59 170, CM 18->CM 17 111, CM 19->CM 18 108, CM 43->CM 42 108, CM 11->CM 12 75, CM 54->CM 55 66, CM 45->CM 44 56, CM 1->CM 10 51, CM 47->CM 46 46, CM 17->CM 23 45

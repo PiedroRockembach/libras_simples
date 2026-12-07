@@ -76,6 +76,17 @@ comercial (dados fora do git). Adaptador [preparacao/vlibrasil_pre_tratamento.py
   `melância`→`melancia`, `volêi`→`vôlei`, `comemorar (celebrar)`→`comemorar - celebrar`.
   `secretária` x `secretaria` ficam separadas (palavras diferentes; o aviso de duplicata é esperado).
 
+**eqt_uece**: LIBRAS-EQT-UECE (UECE, 2026, CC BY-NC 4.0), 178 glosas de atendimento de companhia de
+energia x 5 informantes x ~6 repetições (~30 vídeos/glosa, 1080p 30 fps), em
+`/mnt/hd1tb/libras-data/raw/libras_eqt_uece_v4/extracted` (links simbólicos). Adaptador
+[preparacao/eqt_uece_pre_tratamento.py](preparacao/eqt_uece_pre_tratamento.py) (2026-12-06):
+- Por padrão só as **46 glosas de uma palavra** (`ISOLADAS`; `oscilar` aparece 2x, então 45 classes,
+  1385 vídeos); `--com-frases` traz as ~130 frases. `sinalizador` = `eqt_<n>`; id =
+  `g<glosa>_i<informante>_img_<k>` (os `IMG_<k>` se repetem entre glosas).
+- 13 classes têm o mesmo nome de classes da Incluir/V-LIBRASIL (`energia`, `luz`, `sim`...) e caem
+  na mesma pasta (regra do projeto). Aviso pendente: `árvore` (EQT) x `arvore` (outra base, sem acento).
+- Não está no catálogo. É a única base, além do MINDS, com várias pessoas por sinal.
+
 ### Catálogo unificado de treino (MALTA-LIBRAS + V-LIBRASIL, 2026-11-18)
 [preparacao/catalogo_unificado.py](preparacao/catalogo_unificado.py) gera `dados/catalogo_treino.csv`:
 uma linha por vídeo (nossos + fontes do repositório `../ISLR_LIBRAS`, do Malta Lab), só com as
@@ -260,7 +271,22 @@ python cm_4_tempo_real.py --modelo modelo_sinais_cm.pt          # webcam
   modelos CM (e vice-versa). Testado com vídeo em 2026-12-04; webcam real ainda não.
 - Comparação preliminar só com as pessoas 03 e 07 (treina numa, testa na outra; muito ruidosa):
   original 27%/65% top-1, CM prob 33%/69%, CM emb 45%/58%, CM+originais 31%/72%.
-  **Refazer com as 12 pessoas** (cache precisa ser extraído de novo: ver abaixo).
+  **Refeito com as 12 pessoas (2026-12-06, `experimentos/original_vs_cm/`)**: 3 rodadas (teste =
+  minds_12, 01, 05; 50 vídeos/classe no treino), pessoa nova top-1 médio: original 99,0%, CM prob
+  99,7%, CM emb 98,0%, CM+originais 100%; top-5 100% em todas. **Saturado**: diferenças de 0–5
+  vídeos em 100 são ruído; com 10+ pessoas no treino as 20 classes do MINDS não separam os métodos.
+  Classificador de configurações neste HC: pessoa 6 fora, 66% por frame / 89% por vídeo.
+- **Vocabulário de 65 classes (2026-12-06)**: [classes_ativas_65.txt](classes_ativas_65.txt) = 20 do
+  MINDS + 45 da EQT-UECE; `--videos-por-classe 0` (pessoas de teste inteiras fora, resto no treino).
+  `rodar.sh 65`: 5 rodadas = validação cruzada nas 5 pessoas da EQT (r1 minds_12+eqt_5, r2 minds_01+eqt_1,
+  r3 minds_05+eqt_3, r4 minds_02+eqt_2, r5 minds_06+eqt_4; r4/r5 em 2026-12-07). Top-1 médio na pessoa
+  nova, MINDS / EQT: original 98,8 / 78,8; **CM prob 95,4 / 84,3**; CM emb 97,8 / 76,6; CM+originais
+  98,8 / 80,9. O CM prob ganha na EQT em 4 de 5 pessoas (+8,7, +10,8, +3,3, +5,3) e empata em eqt_2
+  (-0,4), onde há só 4 pessoas no treino; perde no MINDS (minds_02 92 x 100). Maiores ganhos (5 rodadas):
+  `anterior` 6→13/30, `próxima` 15→22, `oscilar` 25→41/60. Difíceis para todos: `energia` (~16/30),
+  `religar` <-> `anterior`, `instável` -> `ruim`. Relatório: [relatorios/2026-12-06_original_vs_cm.md](relatorios/2026-12-06_original_vs_cm.md).
+- Relatório (`relatorio_final`, `grupos_teste`): resultado por pessoa de teste e acerto por classe
+  numa linha (sempre). Progresso por época: [progresso.py](progresso.py).
 
 ## ⚠️ Problema em aberto: 1069 classes, quase todas com 1 vídeo
 O pipeline atual foi pensado para poucas classes com vários vídeos. Com ~1 exemplo por
@@ -333,6 +359,10 @@ classe:
   operações; VRAM pico ~150 MB). O que pesa é a CPU: preparar os dados (~0,8 ms/amostra em
   Python) e despachar as operações. Trocar de placa muda pouco; mais núcleos e lote maior, sim.
 - A 1ª época é mais lenta (~20 s): no Windows os processos do DataLoader são criados do zero.
+- **Máquina Linux (RTX 5060, 15 GB de RAM)**: cada processo do `1_extrair.py` ocupa ~950 MB
+  (3 modelos MediaPipe + vídeo 1080p). Usar **`--processos 6`** (~6 GB, ~1 vídeo/s); com 16, RAM e
+  swap estouraram e o systemd-oomd matou o VS Code inteiro (2026-12-06). Rodar tarefas longas como
+  unidade do systemd com teto de memória (ex.: `experimentos/original_vs_cm/retomar_65.sh`).
 - Câmera: remover o sufixo `(n)` das variantes só na exibição ("feliz (2)" → "feliz").
 - **Rosto adicionado em 2026-11-18** (ver "Decisões"). Validado nesta máquina: regressão com as
   features antigas idêntica (diferença 0), rosto detectado em 91–100% dos frames, ~9 ms/frame a mais

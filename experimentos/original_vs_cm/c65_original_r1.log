@@ -1,0 +1,158 @@
+Dispositivo: cuda (NVIDIA GeForce RTX 5060) | workers: 8
+/home/piedrorn/Documentos/projetos/libras_simples/comum.py:288: RuntimeWarning: All-NaN slice encountered
+  largura = np.nanmedian(np.linalg.norm(pose[:, 11, :2] - pose[:, 12, :2], axis=1))
+  carregando: 250 vídeos (1s, classe 'amarelo')
+  carregando: 500 vídeos (1s, classe 'bala')
+  carregando: 750 vídeos (2s, classe 'cadastrar')
+  carregando: 1000 vídeos (2s, classe 'e-mail')
+  carregando: 1250 vídeos (3s, classe 'filho')
+  carregando: 1500 vídeos (3s, classe 'maçã')
+  carregando: 1750 vídeos (3s, classe 'oscilar')
+  carregando: 2000 vídeos (4s, classe 'religar')
+  carregando: 2250 vídeos (4s, classe 'sim')
+  carregando: 2500 vídeos (5s, classe 'vontade')
+65 classes, 2609 vídeos {'incluir_tecnologia': 18, 'minds_libras_rgb': 1158, 'vlibrasil': 48, 'eqt_uece': 1385} | fora: ['minds_libras_rgbd']
+Treino: 2234 vídeos (24–60 por classe) | validação/teste: 375 (375 de pessoas novas, 0 outros)
+2080 amostras de treino por época (17 lotes de 128)
+
+== treino c65_original_r1: até 150 ép, para após 30 sem melhora ==
+/home/piedrorn/Documentos/projetos/libras_simples/2_treinar.py:202: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+/home/piedrorn/Documentos/projetos/libras_simples/2_treinar.py:202: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+/home/piedrorn/Documentos/projetos/libras_simples/2_treinar.py:202: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+[░░░░░░░░░░░░░░░░░░░░░░░░]   1/150 | perda 3.994 | acc treino   7.1% | teste: perda 3.853 | top-1  12.3% | top-5  34.9% | ★ melhor | sem melhora  0/30 |  6.2s/ép  0:06 (resta até ~3:05)
+/home/piedrorn/Documentos/projetos/libras_simples/2_treinar.py:202: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+[░░░░░░░░░░░░░░░░░░░░░░░░]   2/150 | perda 3.419 | acc treino  26.7% | teste: perda 3.414 | top-1  29.6% | top-5  54.1% | ★ melhor | sem melhora  0/30 |  4.0s/ép  0:07 (resta até ~1:58)
+[░░░░░░░░░░░░░░░░░░░░░░░░]   3/150 | perda 2.918 | acc treino  42.5% | teste: perda 3.022 | top-1  36.3% | top-5  65.6% | ★ melhor | sem melhora  0/30 |  3.2s/ép  0:09 (resta até ~1:35)
+/home/piedrorn/Documentos/projetos/libras_simples/2_treinar.py:202: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+[░░░░░░░░░░░░░░░░░░░░░░░░]   4/150 | perda 2.492 | acc treino  54.1% | teste: perda 2.742 | top-1  42.7% | top-5  72.5% | ★ melhor | sem melhora  0/30 |  2.7s/ép  0:10 (resta até ~1:22)
+[░░░░░░░░░░░░░░░░░░░░░░░░]   5/150 | perda 2.141 | acc treino  66.8% | teste: perda 2.482 | top-1  46.4% | top-5  78.4% | ★ melhor | sem melhora  0/30 |  2.5s/ép  0:12 (resta até ~1:14)
+[░░░░░░░░░░░░░░░░░░░░░░░░]   6/150 | perda 1.859 | acc treino  73.6% | teste: perda 2.262 | top-1  54.7% | top-5  82.7% | ★ melhor | sem melhora  0/30 |  2.3s/ép  0:13 (resta até ~1:09)
+[█░░░░░░░░░░░░░░░░░░░░░░░]   7/150 | perda 1.665 | acc treino  80.4% | teste: perda 2.137 | top-1  56.5% | top-5  82.9% | ★ melhor | sem melhora  0/30 |  2.2s/ép  0:15 (resta até ~1:05)
+[█░░░░░░░░░░░░░░░░░░░░░░░]   8/150 | perda 1.518 | acc treino  83.2% | teste: perda 2.038 | top-1  61.1% | top-5  85.1% | ★ melhor | sem melhora  0/30 |  2.1s/ép  0:16 (resta até ~1:03)
+[█░░░░░░░░░░░░░░░░░░░░░░░]   9/150 | perda 1.411 | acc treino  85.6% | teste: perda 1.947 | top-1  62.1% | top-5  87.7% | ★ melhor | sem melhora  0/30 |  2.1s/ép  0:18 (resta até ~1:01)
+[█░░░░░░░░░░░░░░░░░░░░░░░]  10/150 | perda 1.326 | acc treino  89.6% | teste: perda 1.868 | top-1  61.6% | top-5  94.7% | ★ melhor | sem melhora  0/30 |  2.0s/ép  0:20 (resta até ~1:00)
+/home/piedrorn/Documentos/projetos/libras_simples/2_treinar.py:202: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+[█░░░░░░░░░░░░░░░░░░░░░░░]  11/150 | perda 1.288 | acc treino  90.2% | teste: perda 1.971 | top-1  60.3% | top-5  87.2% | melhor ép 10 | sem melhora  1/30 |  2.0s/ép  0:21 (resta até ~0:56)
+[█░░░░░░░░░░░░░░░░░░░░░░░]  12/150 | perda 1.235 | acc treino  90.4% | teste: perda 1.845 | top-1  62.7% | top-5  91.2% | ★ melhor | sem melhora  0/30 |  1.9s/ép  0:23 (resta até ~0:57)
+[██░░░░░░░░░░░░░░░░░░░░░░]  13/150 | perda 1.166 | acc treino  93.2% | teste: perda 1.760 | top-1  69.1% | top-5  92.8% | ★ melhor | sem melhora  0/30 |  1.9s/ép  0:24 (resta até ~0:56)
+[██░░░░░░░░░░░░░░░░░░░░░░]  14/150 | perda 1.131 | acc treino  93.8% | teste: perda 1.666 | top-1  66.9% | top-5  97.6% | ★ melhor | sem melhora  0/30 |  1.9s/ép  0:26 (resta até ~0:56)
+[██░░░░░░░░░░░░░░░░░░░░░░]  15/150 | perda 1.103 | acc treino  94.8% | teste: perda 1.661 | top-1  68.0% | top-5  94.1% | ★ melhor | sem melhora  0/30 |  1.8s/ép  0:27 (resta até ~0:55)
+/home/piedrorn/Documentos/projetos/libras_simples/2_treinar.py:202: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+[██░░░░░░░░░░░░░░░░░░░░░░]  16/150 | perda 1.073 | acc treino  95.9% | teste: perda 1.705 | top-1  70.1% | top-5  94.7% | melhor ép 15 | sem melhora  1/30 |  1.8s/ép  0:29 (resta até ~0:52)
+[██░░░░░░░░░░░░░░░░░░░░░░]  17/150 | perda 1.062 | acc treino  95.4% | teste: perda 1.659 | top-1  69.9% | top-5  94.4% | ★ melhor | sem melhora  0/30 |  1.8s/ép  0:30 (resta até ~0:54)
+[██░░░░░░░░░░░░░░░░░░░░░░]  18/150 | perda 1.039 | acc treino  96.2% | teste: perda 1.654 | top-1  69.9% | top-5  93.9% | ★ melhor | sem melhora  0/30 |  1.8s/ép  0:32 (resta até ~0:53)
+/home/piedrorn/Documentos/projetos/libras_simples/2_treinar.py:202: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+[███░░░░░░░░░░░░░░░░░░░░░]  19/150 | perda 1.037 | acc treino  96.2% | teste: perda 1.608 | top-1  70.9% | top-5  95.2% | ★ melhor | sem melhora  0/30 |  1.8s/ép  0:33 (resta até ~0:53)
+[███░░░░░░░░░░░░░░░░░░░░░]  20/150 | perda 1.021 | acc treino  96.3% | teste: perda 1.540 | top-1  73.9% | top-5  95.2% | ★ melhor | sem melhora  0/30 |  1.8s/ép  0:35 (resta até ~0:52)
+[███░░░░░░░░░░░░░░░░░░░░░]  21/150 | perda 1.010 | acc treino  96.2% | teste: perda 1.774 | top-1  65.1% | top-5  89.6% | melhor ép 20 | sem melhora  1/30 |  1.7s/ép  0:36 (resta até ~0:50)
+[███░░░░░░░░░░░░░░░░░░░░░]  22/150 | perda 1.007 | acc treino  96.7% | teste: perda 1.571 | top-1  71.7% | top-5  94.1% | melhor ép 20 | sem melhora  2/30 |  1.7s/ép  0:38 (resta até ~0:48)
+[███░░░░░░░░░░░░░░░░░░░░░]  23/150 | perda 0.972 | acc treino  97.9% | teste: perda 1.507 | top-1  72.5% | top-5  96.5% | ★ melhor | sem melhora  0/30 |  1.7s/ép  0:39 (resta até ~0:52)
+[███░░░░░░░░░░░░░░░░░░░░░]  24/150 | perda 0.964 | acc treino  97.8% | teste: perda 1.624 | top-1  72.5% | top-5  92.8% | melhor ép 23 | sem melhora  1/30 |  1.7s/ép  0:41 (resta até ~0:50)
+[████░░░░░░░░░░░░░░░░░░░░]  25/150 | perda 0.962 | acc treino  97.5% | teste: perda 1.512 | top-1  74.4% | top-5  96.0% | melhor ép 23 | sem melhora  2/30 |  1.7s/ép  0:42 (resta até ~0:47)
+[████░░░░░░░░░░░░░░░░░░░░]  26/150 | perda 0.965 | acc treino  97.3% | teste: perda 1.522 | top-1  76.3% | top-5  94.1% | melhor ép 23 | sem melhora  3/30 |  1.7s/ép  0:44 (resta até ~0:46)
+[████░░░░░░░░░░░░░░░░░░░░]  27/150 | perda 0.953 | acc treino  97.8% | teste: perda 1.653 | top-1  70.4% | top-5  90.7% | melhor ép 23 | sem melhora  4/30 |  1.7s/ép  0:46 (resta até ~0:44)
+[████░░░░░░░░░░░░░░░░░░░░]  28/150 | perda 0.950 | acc treino  97.5% | teste: perda 1.594 | top-1  70.7% | top-5  92.5% | melhor ép 23 | sem melhora  5/30 |  1.7s/ép  0:47 (resta até ~0:42)
+[████░░░░░░░░░░░░░░░░░░░░]  29/150 | perda 0.937 | acc treino  98.1% | teste: perda 1.567 | top-1  72.8% | top-5  94.7% | melhor ép 23 | sem melhora  6/30 |  1.7s/ép  0:48 (resta até ~0:40)
+[████░░░░░░░░░░░░░░░░░░░░]  30/150 | perda 0.932 | acc treino  98.2% | teste: perda 1.572 | top-1  70.7% | top-5  94.9% | melhor ép 23 | sem melhora  7/30 |  1.7s/ép  0:50 (resta até ~0:38)
+[████░░░░░░░░░░░░░░░░░░░░]  31/150 | perda 0.927 | acc treino  98.3% | teste: perda 1.490 | top-1  75.7% | top-5  95.2% | ★ melhor | sem melhora  0/30 |  1.7s/ép  0:52 (resta até ~0:50)
+[█████░░░░░░░░░░░░░░░░░░░]  32/150 | perda 0.910 | acc treino  98.8% | teste: perda 1.579 | top-1  72.0% | top-5  92.0% | melhor ép 31 | sem melhora  1/30 |  1.7s/ép  0:53 (resta até ~0:48)
+[█████░░░░░░░░░░░░░░░░░░░]  33/150 | perda 0.908 | acc treino  98.7% | teste: perda 1.520 | top-1  72.8% | top-5  94.4% | melhor ép 31 | sem melhora  2/30 |  1.7s/ép  0:55 (resta até ~0:46)
+[█████░░░░░░░░░░░░░░░░░░░]  34/150 | perda 0.904 | acc treino  98.8% | teste: perda 1.624 | top-1  70.4% | top-5  90.7% | melhor ép 31 | sem melhora  3/30 |  1.7s/ép  0:56 (resta até ~0:44)
+[█████░░░░░░░░░░░░░░░░░░░]  35/150 | perda 0.902 | acc treino  98.7% | teste: perda 1.516 | top-1  71.5% | top-5  94.7% | melhor ép 31 | sem melhora  4/30 |  1.7s/ép  0:58 (resta até ~0:43)
+[█████░░░░░░░░░░░░░░░░░░░]  36/150 | perda 0.898 | acc treino  98.4% | teste: perda 1.485 | top-1  74.1% | top-5  97.6% | ★ melhor | sem melhora  0/30 |  1.7s/ép  0:59 (resta até ~0:49)
+[█████░░░░░░░░░░░░░░░░░░░]  37/150 | perda 0.889 | acc treino  99.1% | teste: perda 1.584 | top-1  72.8% | top-5  93.6% | melhor ép 36 | sem melhora  1/30 |  1.7s/ép  1:01 (resta até ~0:48)
+[██████░░░░░░░░░░░░░░░░░░]  38/150 | perda 0.884 | acc treino  99.2% | teste: perda 1.453 | top-1  78.4% | top-5  96.5% | ★ melhor | sem melhora  0/30 |  1.7s/ép  1:02 (resta até ~0:49)
+[██████░░░░░░░░░░░░░░░░░░]  39/150 | perda 0.882 | acc treino  99.0% | teste: perda 1.507 | top-1  75.2% | top-5  94.4% | melhor ép 38 | sem melhora  1/30 |  1.6s/ép  1:04 (resta até ~0:47)
+[██████░░░░░░░░░░░░░░░░░░]  40/150 | perda 0.879 | acc treino  99.1% | teste: perda 1.564 | top-1  74.9% | top-5  91.5% | melhor ép 38 | sem melhora  2/30 |  1.6s/ép  1:05 (resta até ~0:46)
+[██████░░░░░░░░░░░░░░░░░░]  41/150 | perda 0.881 | acc treino  99.1% | teste: perda 1.534 | top-1  76.0% | top-5  93.1% | melhor ép 38 | sem melhora  3/30 |  1.6s/ép  1:07 (resta até ~0:44)
+[██████░░░░░░░░░░░░░░░░░░]  42/150 | perda 0.878 | acc treino  98.9% | teste: perda 1.442 | top-1  76.5% | top-5  96.3% | ★ melhor | sem melhora  0/30 |  1.6s/ép  1:08 (resta até ~0:49)
+[██████░░░░░░░░░░░░░░░░░░]  43/150 | perda 0.876 | acc treino  98.9% | teste: perda 1.559 | top-1  75.2% | top-5  92.3% | melhor ép 42 | sem melhora  1/30 |  1.6s/ép  1:10 (resta até ~0:47)
+[███████░░░░░░░░░░░░░░░░░]  44/150 | perda 0.877 | acc treino  98.7% | teste: perda 1.548 | top-1  73.1% | top-5  93.3% | melhor ép 42 | sem melhora  2/30 |  1.6s/ép  1:11 (resta até ~0:45)
+[███████░░░░░░░░░░░░░░░░░]  45/150 | perda 0.869 | acc treino  99.0% | teste: perda 1.470 | top-1  74.9% | top-5  96.5% | melhor ép 42 | sem melhora  3/30 |  1.6s/ép  1:13 (resta até ~0:44)
+[███████░░░░░░░░░░░░░░░░░]  46/150 | perda 0.866 | acc treino  99.3% | teste: perda 1.551 | top-1  73.6% | top-5  95.5% | melhor ép 42 | sem melhora  4/30 |  1.6s/ép  1:14 (resta até ~0:42)
+[███████░░░░░░░░░░░░░░░░░]  47/150 | perda 0.861 | acc treino  99.4% | teste: perda 1.477 | top-1  74.9% | top-5  95.2% | melhor ép 42 | sem melhora  5/30 |  1.6s/ép  1:16 (resta até ~0:40)
+[███████░░░░░░░░░░░░░░░░░]  48/150 | perda 0.860 | acc treino  99.2% | teste: perda 1.501 | top-1  74.9% | top-5  97.3% | melhor ép 42 | sem melhora  6/30 |  1.6s/ép  1:17 (resta até ~0:38)
+[███████░░░░░░░░░░░░░░░░░]  49/150 | perda 0.860 | acc treino  99.1% | teste: perda 1.513 | top-1  74.7% | top-5  94.7% | melhor ép 42 | sem melhora  7/30 |  1.6s/ép  1:19 (resta até ~0:37)
+[████████░░░░░░░░░░░░░░░░]  50/150 | perda 0.855 | acc treino  99.5% | teste: perda 1.520 | top-1  73.1% | top-5  93.9% | melhor ép 42 | sem melhora  8/30 |  1.6s/ép  1:20 (resta até ~0:35)
+[████████░░░░░░░░░░░░░░░░]  51/150 | perda 0.852 | acc treino  99.2% | teste: perda 1.527 | top-1  74.7% | top-5  93.6% | melhor ép 42 | sem melhora  9/30 |  1.6s/ép  1:22 (resta até ~0:33)
+[████████░░░░░░░░░░░░░░░░]  52/150 | perda 0.849 | acc treino  99.3% | teste: perda 1.533 | top-1  73.6% | top-5  94.1% | melhor ép 42 | sem melhora 10/30 |  1.6s/ép  1:23 (resta até ~0:32)
+[████████░░░░░░░░░░░░░░░░]  53/150 | perda 0.854 | acc treino  99.0% | teste: perda 1.492 | top-1  75.5% | top-5  96.0% | melhor ép 42 | sem melhora 11/30 |  1.6s/ép  1:25 (resta até ~0:30)
+[████████░░░░░░░░░░░░░░░░]  54/150 | perda 0.852 | acc treino  99.5% | teste: perda 1.504 | top-1  74.7% | top-5  96.3% | melhor ép 42 | sem melhora 12/30 |  1.6s/ép  1:27 (resta até ~0:29)
+[████████░░░░░░░░░░░░░░░░]  55/150 | perda 0.847 | acc treino  99.7% | teste: perda 1.502 | top-1  77.9% | top-5  92.5% | melhor ép 42 | sem melhora 13/30 |  1.6s/ép  1:28 (resta até ~0:27)
+[████████░░░░░░░░░░░░░░░░]  56/150 | perda 0.837 | acc treino  99.6% | teste: perda 1.486 | top-1  74.9% | top-5  95.7% | melhor ép 42 | sem melhora 14/30 |  1.6s/ép  1:30 (resta até ~0:25)
+[█████████░░░░░░░░░░░░░░░]  57/150 | perda 0.844 | acc treino  99.2% | teste: perda 1.493 | top-1  73.9% | top-5  96.3% | melhor ép 42 | sem melhora 15/30 |  1.6s/ép  1:31 (resta até ~0:24)
+[█████████░░░░░░░░░░░░░░░]  58/150 | perda 0.844 | acc treino  99.4% | teste: perda 1.482 | top-1  74.1% | top-5  95.7% | melhor ép 42 | sem melhora 16/30 |  1.6s/ép  1:33 (resta até ~0:22)
+[█████████░░░░░░░░░░░░░░░]  59/150 | perda 0.836 | acc treino  99.8% | teste: perda 1.527 | top-1  75.7% | top-5  94.9% | melhor ép 42 | sem melhora 17/30 |  1.6s/ép  1:34 (resta até ~0:20)
+[█████████░░░░░░░░░░░░░░░]  60/150 | perda 0.836 | acc treino  99.5% | teste: perda 1.454 | top-1  76.3% | top-5  95.7% | melhor ép 42 | sem melhora 18/30 |  1.6s/ép  1:36 (resta até ~0:19)
+[█████████░░░░░░░░░░░░░░░]  61/150 | perda 0.836 | acc treino  99.5% | teste: perda 1.522 | top-1  72.0% | top-5  97.1% | melhor ép 42 | sem melhora 19/30 |  1.6s/ép  1:37 (resta até ~0:17)
+[█████████░░░░░░░░░░░░░░░]  62/150 | perda 0.831 | acc treino  99.7% | teste: perda 1.457 | top-1  76.5% | top-5  96.0% | melhor ép 42 | sem melhora 20/30 |  1.6s/ép  1:39 (resta até ~0:16)
+[██████████░░░░░░░░░░░░░░]  63/150 | perda 0.834 | acc treino  99.6% | teste: perda 1.420 | top-1  76.5% | top-5  97.1% | ★ melhor | sem melhora  0/30 |  1.6s/ép  1:40 (resta até ~0:48)
+[██████████░░░░░░░░░░░░░░]  64/150 | perda 0.828 | acc treino  99.9% | teste: perda 1.407 | top-1  80.0% | top-5  97.9% | ★ melhor | sem melhora  0/30 |  1.6s/ép  1:42 (resta até ~0:48)
+[██████████░░░░░░░░░░░░░░]  65/150 | perda 0.832 | acc treino  99.4% | teste: perda 1.460 | top-1  76.8% | top-5  97.6% | melhor ép 64 | sem melhora  1/30 |  1.6s/ép  1:44 (resta até ~0:46)
+[██████████░░░░░░░░░░░░░░]  66/150 | perda 0.828 | acc treino  99.6% | teste: perda 1.460 | top-1  78.1% | top-5  95.2% | melhor ép 64 | sem melhora  2/30 |  1.6s/ép  1:45 (resta até ~0:44)
+[██████████░░░░░░░░░░░░░░]  67/150 | perda 0.839 | acc treino  99.3% | teste: perda 1.445 | top-1  80.3% | top-5  94.9% | melhor ép 64 | sem melhora  3/30 |  1.6s/ép  1:47 (resta até ~0:43)
+[██████████░░░░░░░░░░░░░░]  68/150 | perda 0.831 | acc treino  99.4% | teste: perda 1.453 | top-1  77.3% | top-5  96.8% | melhor ép 64 | sem melhora  4/30 |  1.6s/ép  1:48 (resta até ~0:41)
+[███████████░░░░░░░░░░░░░]  69/150 | perda 0.832 | acc treino  99.6% | teste: perda 1.461 | top-1  74.1% | top-5  97.1% | melhor ép 64 | sem melhora  5/30 |  1.6s/ép  1:50 (resta até ~0:39)
+[███████████░░░░░░░░░░░░░]  70/150 | perda 0.827 | acc treino  99.7% | teste: perda 1.433 | top-1  78.1% | top-5  96.3% | melhor ép 64 | sem melhora  6/30 |  1.6s/ép  1:51 (resta até ~0:38)
+[███████████░░░░░░░░░░░░░]  71/150 | perda 0.823 | acc treino  99.6% | teste: perda 1.466 | top-1  75.7% | top-5  97.9% | melhor ép 64 | sem melhora  7/30 |  1.6s/ép  1:53 (resta até ~0:36)
+[███████████░░░░░░░░░░░░░]  72/150 | perda 0.827 | acc treino  99.3% | teste: perda 1.472 | top-1  75.5% | top-5  97.1% | melhor ép 64 | sem melhora  8/30 |  1.6s/ép  1:54 (resta até ~0:35)
+[███████████░░░░░░░░░░░░░]  73/150 | perda 0.824 | acc treino  99.7% | teste: perda 1.424 | top-1  78.4% | top-5  97.1% | melhor ép 64 | sem melhora  9/30 |  1.6s/ép  1:56 (resta até ~0:33)
+[███████████░░░░░░░░░░░░░]  74/150 | perda 0.820 | acc treino  99.8% | teste: perda 1.413 | top-1  80.5% | top-5  97.1% | melhor ép 64 | sem melhora 10/30 |  1.6s/ép  1:57 (resta até ~0:31)
+[████████████░░░░░░░░░░░░]  75/150 | perda 0.819 | acc treino  99.8% | teste: perda 1.459 | top-1  76.0% | top-5  96.3% | melhor ép 64 | sem melhora 11/30 |  1.6s/ép  1:59 (resta até ~0:30)
+[████████████░░░░░░░░░░░░]  76/150 | perda 0.822 | acc treino  99.5% | teste: perda 1.479 | top-1  75.5% | top-5  96.0% | melhor ép 64 | sem melhora 12/30 |  1.6s/ép  2:00 (resta até ~0:28)
+[████████████░░░░░░░░░░░░]  77/150 | perda 0.818 | acc treino  99.5% | teste: perda 1.450 | top-1  78.4% | top-5  96.5% | melhor ép 64 | sem melhora 13/30 |  1.6s/ép  2:02 (resta até ~0:27)
+[████████████░░░░░░░░░░░░]  78/150 | perda 0.814 | acc treino  99.9% | teste: perda 1.468 | top-1  76.8% | top-5  96.3% | melhor ép 64 | sem melhora 14/30 |  1.6s/ép  2:04 (resta até ~0:25)
+[████████████░░░░░░░░░░░░]  79/150 | perda 0.810 | acc treino  99.9% | teste: perda 1.466 | top-1  76.8% | top-5  96.3% | melhor ép 64 | sem melhora 15/30 |  1.6s/ép  2:05 (resta até ~0:23)
+[████████████░░░░░░░░░░░░]  80/150 | perda 0.815 | acc treino  99.6% | teste: perda 1.423 | top-1  77.3% | top-5  96.5% | melhor ép 64 | sem melhora 16/30 |  1.6s/ép  2:07 (resta até ~0:22)
+[████████████░░░░░░░░░░░░]  81/150 | perda 0.815 | acc treino  99.6% | teste: perda 1.449 | top-1  77.6% | top-5  95.7% | melhor ép 64 | sem melhora 17/30 |  1.6s/ép  2:08 (resta até ~0:20)
+[█████████████░░░░░░░░░░░]  82/150 | perda 0.811 | acc treino  99.8% | teste: perda 1.459 | top-1  79.2% | top-5  96.5% | melhor ép 64 | sem melhora 18/30 |  1.6s/ép  2:10 (resta até ~0:19)
+[█████████████░░░░░░░░░░░]  83/150 | perda 0.810 | acc treino  99.8% | teste: perda 1.453 | top-1  78.4% | top-5  96.0% | melhor ép 64 | sem melhora 19/30 |  1.6s/ép  2:11 (resta até ~0:17)
+[█████████████░░░░░░░░░░░]  84/150 | perda 0.807 | acc treino  99.9% | teste: perda 1.464 | top-1  77.3% | top-5  95.5% | melhor ép 64 | sem melhora 20/30 |  1.6s/ép  2:13 (resta até ~0:15)
+[█████████████░░░░░░░░░░░]  85/150 | perda 0.809 | acc treino  99.8% | teste: perda 1.437 | top-1  79.5% | top-5  97.3% | melhor ép 64 | sem melhora 21/30 |  1.6s/ép  2:14 (resta até ~0:14)
+[█████████████░░░░░░░░░░░]  86/150 | perda 0.808 | acc treino  99.8% | teste: perda 1.451 | top-1  76.3% | top-5  95.7% | melhor ép 64 | sem melhora 22/30 |  1.6s/ép  2:16 (resta até ~0:12)
+[█████████████░░░░░░░░░░░]  87/150 | perda 0.807 | acc treino  99.8% | teste: perda 1.469 | top-1  77.1% | top-5  96.8% | melhor ép 64 | sem melhora 23/30 |  1.6s/ép  2:17 (resta até ~0:11)
+[██████████████░░░░░░░░░░]  88/150 | perda 0.806 | acc treino  99.9% | teste: perda 1.427 | top-1  79.5% | top-5  98.1% | melhor ép 64 | sem melhora 24/30 |  1.6s/ép  2:19 (resta até ~0:09)
+[██████████████░░░░░░░░░░]  89/150 | perda 0.808 | acc treino  99.8% | teste: perda 1.425 | top-1  78.9% | top-5  97.9% | melhor ép 64 | sem melhora 25/30 |  1.6s/ép  2:20 (resta até ~0:07)
+[██████████████░░░░░░░░░░]  90/150 | perda 0.808 | acc treino  99.7% | teste: perda 1.445 | top-1  77.1% | top-5  97.1% | melhor ép 64 | sem melhora 26/30 |  1.6s/ép  2:22 (resta até ~0:06)
+[██████████████░░░░░░░░░░]  91/150 | perda 0.808 | acc treino  99.7% | teste: perda 1.473 | top-1  79.2% | top-5  96.8% | melhor ép 64 | sem melhora 27/30 |  1.6s/ép  2:23 (resta até ~0:04)
+[██████████████░░░░░░░░░░]  92/150 | perda 0.809 | acc treino  99.8% | teste: perda 1.489 | top-1  75.5% | top-5  96.3% | melhor ép 64 | sem melhora 28/30 |  1.6s/ép  2:24 (resta até ~0:03)
+[██████████████░░░░░░░░░░]  93/150 | perda 0.804 | acc treino 100.0% | teste: perda 1.481 | top-1  76.5% | top-5  95.7% | melhor ép 64 | sem melhora 29/30 |  1.6s/ép  2:26 (resta até ~0:01)
+[███████████████░░░░░░░░░]  94/150 | perda 0.802 | acc treino  99.9% | teste: perda 1.481 | top-1  76.8% | top-5  97.3% | melhor ép 64 | sem melhora 30/30 |  1.6s/ép  2:27 (resta até ~0:00)
+Parando: 30 épocas sem melhora (early stopping).
+
+Tempo total de treino: 2.5 min (94 épocas)
+Melhor perda val: 1.407 -> /home/piedrorn/Documentos/projetos/libras_simples/experimentos/original_vs_cm/c65_original_r1.pt
+Janela da câmera: 1.90s (mediana da duração dos sinais)
+
+Validação do checkpoint salvo:
+  pessoas novas ['minds_12', 'eqt_5']   375 vídeos  top-1 80.00%  top-5 97.87%
+    só minds_12                        100 vídeos  top-1 99.00%  top-5 100.00%
+    só eqt_5                           275 vídeos  top-1 73.09%  top-5 97.09%
+  total                                375 vídeos  top-1 80.00%  top-5 97.87%
+
+Acerto por classe (teste todo): 5=5/5; acontecer=5/5; ainda=6/6; alguns=6/6; aluno=5/5; amarelo=5/5; américa=5/5; anterior=0/6; aproveitar=5/5; avançar=6/6; bala=5/5; banco=5/5; banheiro=5/5; barulho=5/5; cadastrar=6/6; cair=6/6; comum=6/6; conhecer=5/5; cômodo=6/6; data=6/6; dez=6/6; digital=6/6; e-mail=6/6; energia=0/6; espelho=5/5; esquina=4/5; faltar=4/6; filho=5/5; haver=6/6; informar=0/6; instável=0/6; intervenção=6/6; já=4/6; luz=3/6; mais=6/6; maçã=5/5; medo=5/5; menos=5/6; mesmo=6/6; motivo=0/6; não sei=0/6; oscilar=0/12; pago=6/6; poste=5/6; próxima=1/6; página=5/6; quero=6/6; quinze=6/6; raio=0/6; religar=5/6; rua=6/6; ruim=5/5; sapo=5/5; serviço=6/6; sim=2/6; solicitar=6/6; terceiros=6/6; toda=6/6; trinta=6/6; urgência=5/5; vacina=5/5; vencimento=6/6; vontade=5/5; whatsapp=6/6; árvore=6/6
+
+Pares mais confundidos (verdadeiro -> previsto: vezes):
+  anterior -> religar: 6
+  energia -> sim: 6
+  instável -> ruim: 6
+  oscilar -> ainda: 6
+  informar -> dez: 5
+  não sei -> data: 5
+  raio -> sim: 5
+  motivo -> menos: 4
+  oscilar -> sim: 4
+  próxima -> quinze: 4
+  luz -> data: 3
+  faltar -> cadastrar: 2
+  sim -> haver: 2
+  sim -> mais: 2
+  esquina -> rua: 1

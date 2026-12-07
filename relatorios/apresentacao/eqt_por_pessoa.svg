@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="380" viewBox="0 0 1100 380" font-family="Fira Sans, sans-serif">
+<line x1="170.0" y1="40" x2="170.0" y2="340" stroke="#e3e5e8"/>
+<text x="170.0" y="366" font-size="18" fill="#5b6270" text-anchor="middle">60%</text>
+<line x1="418.6" y1="40" x2="418.6" y2="340" stroke="#e3e5e8"/>
+<text x="418.6" y="366" font-size="18" fill="#5b6270" text-anchor="middle">70%</text>
+<line x1="667.1" y1="40" x2="667.1" y2="340" stroke="#e3e5e8"/>
+<text x="667.1" y="366" font-size="18" fill="#5b6270" text-anchor="middle">80%</text>
+<line x1="915.7" y1="40" x2="915.7" y2="340" stroke="#e3e5e8"/>
+<text x="915.7" y="366" font-size="18" fill="#5b6270" text-anchor="middle">90%</text>
+<text x="146" y="76" font-size="22" fill="#14213d" text-anchor="end">eqt_1</text>
+<line x1="381.3" y1="70" x2="649.7" y2="70" stroke="#c9ccd2" stroke-width="4"/>
+<circle cx="381.3" cy="70" r="9" fill="#7a808b"/>
+<circle cx="649.7" cy="70" r="9" fill="#a8581a"/>
+<text x="365.3" y="76" font-size="19" font-weight="600" fill="#7a808b" text-anchor="end">68,5</text>
+<text x="665.7" y="76" font-size="19" font-weight="600" fill="#a8581a">79,3</text>
+<text x="381.3" y="50" font-size="18" fill="#7a808b" text-anchor="middle">original</text>
+<text x="649.7" y="50" font-size="18" font-weight="600" fill="#a8581a" text-anchor="middle">CM prob</text>
+<text x="146" y="138" font-size="22" fill="#14213d" text-anchor="end">eqt_5</text>
+<line x1="495.6" y1="132" x2="711.9" y2="132" stroke="#c9ccd2" stroke-width="4"/>
+<circle cx="495.6" cy="132" r="9" fill="#7a808b"/>
+<circle cx="711.9" cy="132" r="9" fill="#a8581a"/>
+<text x="479.6" y="138" font-size="19" font-weight="600" fill="#7a808b" text-anchor="end">73,1</text>
+<text x="727.9" y="138" font-size="19" font-weight="600" fill="#a8581a">81,8</text>
+<text x="146" y="200" font-size="22" fill="#14213d" text-anchor="end">eqt_3</text>
+<line x1="632.3" y1="194" x2="714.4" y2="194" stroke="#c9ccd2" stroke-width="4"/>
+<circle cx="632.3" cy="194" r="9" fill="#7a808b"/>
+<circle cx="714.4" cy="194" r="9" fill="#a8581a"/>
+<text x="616.3" y="200" font-size="19" font-weight="600" fill="#7a808b" text-anchor="end">78,6</text>
+<text x="730.4" y="200" font-size="19" font-weight="600" fill="#a8581a">81,9</text>
+<text x="146" y="262" font-size="22" fill="#14213d" text-anchor="end">eqt_4</text>
+<line x1="741.7" y1="256" x2="873.5" y2="256" stroke="#c9ccd2" stroke-width="4"/>
+<circle cx="741.7" cy="256" r="9" fill="#7a808b"/>
+<circle cx="873.5" cy="256" r="9" fill="#a8581a"/>
+<text x="725.7" y="262" font-size="19" font-weight="600" fill="#7a808b" text-anchor="end">83,0</text>
+<text x="889.5" y="262" font-size="19" font-weight="600" fill="#a8581a">88,3</text>
+<text x="146" y="324" font-size="22" fill="#14213d" text-anchor="end">eqt_2</text>
+<line x1="930.6" y1="318" x2="920.7" y2="318" stroke="#c9ccd2" stroke-width="4"/>
+<circle cx="930.6" cy="318" r="9" fill="#7a808b"/>
+<circle cx="920.7" cy="318" r="9" fill="#a8581a"/>
+<text x="904.7" y="324" font-size="19" font-weight="600" fill="#a8581a" text-anchor="end">90,2</text>
+<text x="946.6" y="324" font-size="19" font-weight="600" fill="#7a808b">90,6</text>
+</svg>

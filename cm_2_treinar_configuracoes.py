@@ -26,6 +26,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+from progresso import Progresso
 from configuracoes import (COLUNAS_Z, N_CONFIGURACOES, ClassificadorCM, forma_canonica,
                            mao_metrica, nome_configuracao)
 
@@ -117,6 +118,7 @@ def main():
     perda_fn = nn.CrossEntropyLoss(weight=pesos.to(device), label_smoothing=0.1)
     yt = torch.from_numpy(y[tr])
     t0 = time.time()
+    prog = Progresso(f"configurações {os.path.splitext(os.path.basename(args.saida))[0]}", args.epocas)
     for ep in range(1, args.epocas + 1):
         modelo.train()
         x = torch.from_numpy(aumentar(maos[tr], rng))
@@ -129,12 +131,12 @@ def main():
             otim.zero_grad(); perda.backward(); otim.step()
             tot += perda.item() * len(j)
         sched.step()
-        if ep % 5 == 0 or ep == 1:
-            msg = f"época {ep:3d}  perda {tot / len(x):.3f}"
-            if x_teste is not None:
-                f1, f3, v1, _, _ = relatorio(prever(modelo, x_teste, device), y[teste], vid[teste])
-                msg += f"  | teste: frame top-1 {f1:.1%} top-3 {f3:.1%}  vídeo top-1 {v1:.1%}"
-            print(msg + f"  ({time.time() - t0:.0f}s)")
+        metricas = {"perda": tot / len(x)}
+        if x_teste is not None:
+            f1, f3, v1, _, _ = relatorio(prever(modelo, x_teste, device), y[teste], vid[teste])
+            metricas.update({"teste: frame top-1": f1, "frame top-3": f3, "vídeo top-1": v1})
+        prog.epoca(ep, metricas)
+    prog.fim()
 
     estado = {k: v.detach().cpu() for k, v in modelo.state_dict().items()}
     torch.save({"estado": estado, "config": dict(n_entrada=x.shape[1], n_classes=N_CONFIGURACOES,

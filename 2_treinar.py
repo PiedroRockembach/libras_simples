@@ -24,6 +24,7 @@ from comum import (CLASSES_ATIVAS, EXPRESSOES_ESPELHO, N_FEATURES, PONTOS, POSE_
                    ROSTO_PARES, VERSAO_CACHE, ModeloSinais, carregar_npz, fatiar,
                    ler_classes_ativas, limpar, preparar_sequencia, recortar_parado,
                    recortar_sem_maos)
+from progresso import Progresso
 
 SEP = "__"   # dados/landmarks/<classe>/<fonte>__<id>.npz (ver preparacao/base_unificada.py)
 
@@ -59,6 +60,7 @@ def carregar(pasta, excluir_fontes=(), sinalizadores=None, ativas=None):
     """
     sinalizadores = sinalizadores or {}
     brutas, antigos = [], 0
+    t0 = time.time()
     for classe in sorted(c for c in os.listdir(pasta) if os.path.isdir(os.path.join(pasta, c))
                          and (ativas is None or c in ativas)):
         for nome in sorted(os.listdir(os.path.join(pasta, classe))):
@@ -68,6 +70,8 @@ def carregar(pasta, excluir_fontes=(), sinalizadores=None, ativas=None):
             antigos += meta["versao"] < VERSAO_CACHE
             seq = limpar(seq, meta["largura"], meta["altura"])
             seq = recortar_parado(recortar_sem_maos(seq))
+            if len(brutas) % 250 == 249:
+                print(f"  carregando: {len(brutas) + 1} vídeos ({time.time() - t0:.0f}s, classe '{classe}')", flush=True)
             brutas.append((seq, classe, len(seq["pose"]) / meta["fps"],
                            f"{classe}/{nome}", sinalizadores.get(os.path.splitext(nome)[0])))
     if antigos:
@@ -288,12 +292,33 @@ def acertos(top, y):
     return float((top[:, 0] == y).mean()), float((top == y[:, None]).any(axis=1).mean())
 
 
+def grupos_teste(amostras, val, val_sinalizadores):
+    """
+    Máscaras sobre `val` (na ordem do dl_val, que não embaralha) para o relatório: cada pessoa
+    nunca vista separada (ex.: uma do MINDS e uma da EQT-UECE, que têm vocabulários diferentes),
+    todas juntas, os outros vídeos do teste e o total.
+    """
+    quem = [amostras[i][4] for i in val]
+    novas = [s for s in val_sinalizadores if s in set(quem)]
+    nova = np.array([q in set(novas) for q in quem], bool)
+    grupos = {f"pessoas novas {novas}": nova}
+    if len(novas) > 1:
+        grupos.update({f"  só {s}": np.array([q == s for q in quem], bool) for s in novas})
+    grupos.update({"outros (pessoa vista no treino ou sem id)": ~nova,
+                   "total": np.ones(len(val), bool)})
+    return grupos
+
+
 def relatorio_final(top, y, grupos, classes):
     """Top-1/top-5 por grupo de validação e os pares mais confundidos (matriz cheia só se pequena)."""
     for nome, mascara in grupos.items():
         if mascara.any():
             a1, a5 = acertos(top[mascara], y[mascara])
             print(f"  {nome:34s} {mascara.sum():5d} vídeos  top-1 {a1:6.2%}  top-5 {a5:6.2%}")
+    # Acerto por classe no teste todo (sempre; a matriz abaixo só sai com poucas classes).
+    cert, tot = np.bincount(y[top[:, 0] == y], minlength=len(classes)), np.bincount(y, minlength=len(classes))
+    print("\nAcerto por classe (teste todo): "
+          + "; ".join(f"{classes[c]}={cert[c]}/{tot[c]}" for c in range(len(classes)) if tot[c]))
     pares = collections.Counter((classes[a], classes[b]) for a, b in zip(y, top[:, 0]) if a != b)
     if pares:
         print("\nPares mais confundidos (verdadeiro -> previsto: vezes):")
@@ -364,11 +389,8 @@ def main():
     faltam = set(args.val_sinalizadores) - vistos
     if faltam:
         print(f"[aviso] sinalizadores de validação sem nenhum vídeo: {sorted(faltam)}")
-    # Grupos de validação, na ordem de `val` (= ordem do dl_val, que não embaralha).
-    nova = np.array([amostras[i][4] in set(args.val_sinalizadores) for i in val], bool)
-    grupos = {f"pessoas novas {sorted(set(args.val_sinalizadores) & vistos)}": nova,
-              "outros (pessoa vista no treino ou sem id)": ~nova,
-              "total": np.ones(len(val), bool)}
+    grupos = grupos_teste(amostras, val, args.val_sinalizadores)
+    nova = next(iter(grupos.values()))
     por_classe_treino = collections.Counter(amostras[i][1] for i in treino)
     print(f"Treino: {len(treino)} vídeos ({min(por_classe_treino.values())}–"
           f"{max(por_classe_treino.values())} por classe) | validação/teste: {len(val)} "
@@ -405,8 +427,9 @@ def main():
     melhor, sem_melhora = float("inf"), 0
     duracao_janela = float(np.median([a[2] for a in amostras]))
     t_inicio = time.time()
+    prog = Progresso(f"treino {os.path.splitext(os.path.basename(args.saida))[0]}",
+                     args.epocas, args.paciencia)
     for ep in range(1, args.epocas + 1):
-        t_ep = time.time()
         modelo.train()
         tot, certos, n = 0.0, 0, 0
         for x, y in dl_treino:
@@ -423,12 +446,11 @@ def main():
             a1, a5 = acertos(top, yv)
         else:
             perda_val = tot / n                       # sem validação: só resta a perda de treino
-        if ep % 5 == 0 or ep == 1:
-            print(f"época {ep:3d}  perda {tot / n:.3f}  acc treino {certos / n:.2%}"
-                  + (f"  | val: perda {perda_val:.3f}  top-1 {a1:.2%}  top-5 {a5:.2%}"
-                     if dl_val else "")
-                  + f"  ({time.time() - t_ep:.1f}s)")
-        if perda_val < melhor:
+        melhorou = perda_val < melhor
+        prog.epoca(ep, {"perda": tot / n, "acc treino": certos / n,
+                        **({"teste: perda": perda_val, "top-1": a1, "top-5": a5} if dl_val else {})},
+                   melhorou, 0 if melhorou else sem_melhora + 1)
+        if melhorou:
             melhor, sem_melhora = perda_val, 0
             # Pesos salvos na CPU: o checkpoint abre em qualquer máquina, com ou sem GPU.
             estado = {k: v.detach().cpu() for k, v in modelo.state_dict().items()}
@@ -441,6 +463,7 @@ def main():
                 print(f"Parando: {args.paciencia} épocas sem melhora (early stopping).")
                 break
 
+    prog.fim()
     print(f"\nTempo total de treino: {(time.time() - t_inicio) / 60:.1f} min ({ep} épocas)")
     print(f"Melhor perda {'val' if dl_val else 'treino'}: {melhor:.3f} -> {args.saida}")
     print(f"Janela da câmera: {duracao_janela:.2f}s (mediana da duração dos sinais)")

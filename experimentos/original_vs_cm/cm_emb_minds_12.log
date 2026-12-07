@@ -1,0 +1,78 @@
+/home/piedrorn/Documentos/projetos/libras_simples/comum.py:288: RuntimeWarning: All-NaN slice encountered
+  largura = np.nanmedian(np.linalg.norm(pose[:, 11, :2] - pose[:, 12, :2], axis=1))
+Dispositivo: cuda | workers: 8
+20 classes, 1189 vídeos (carregados e anotados com as configurações em 5s)
+Treino: 1000 vídeos | teste: 189 (100 de pessoas novas)
+600 features por passo de tempo | 640 amostras por época
+/home/piedrorn/Documentos/projetos/libras_simples/cm_3_treinar_sinais.py:95: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+/home/piedrorn/Documentos/projetos/libras_simples/cm_3_treinar_sinais.py:95: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+/home/piedrorn/Documentos/projetos/libras_simples/cm_3_treinar_sinais.py:95: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+/home/piedrorn/Documentos/projetos/libras_simples/cm_3_treinar_sinais.py:95: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+/home/piedrorn/Documentos/projetos/libras_simples/cm_3_treinar_sinais.py:95: RuntimeWarning: Mean of empty slice
+  centro = np.nanmean(seq["pose"][:, [11, 12], :2], axis=(0, 1))
+época   1  perda 2.859  acc treino 19.53%  | val: perda 2.805  top-1 40.21%  top-5 70.37%  (5.5s)
+época   5  perda 1.571  acc treino 85.31%  | val: perda 1.569  top-1 85.19%  top-5 100.00%  (0.9s)
+época  10  perda 0.845  acc treino 97.19%  | val: perda 0.838  top-1 96.83%  top-5 100.00%  (1.0s)
+época  15  perda 0.720  acc treino 98.75%  | val: perda 0.749  top-1 96.83%  top-5 100.00%  (1.0s)
+época  20  perda 0.674  acc treino 99.53%  | val: perda 0.714  top-1 97.88%  top-5 100.00%  (1.0s)
+época  25  perda 0.658  acc treino 99.84%  | val: perda 0.699  top-1 98.41%  top-5 100.00%  (1.0s)
+época  30  perda 0.649  acc treino 100.00%  | val: perda 0.689  top-1 98.41%  top-5 100.00%  (0.9s)
+época  35  perda 0.640  acc treino 99.69%  | val: perda 0.670  top-1 99.47%  top-5 100.00%  (1.0s)
+época  40  perda 0.633  acc treino 99.84%  | val: perda 0.663  top-1 99.47%  top-5 100.00%  (1.0s)
+época  45  perda 0.628  acc treino 100.00%  | val: perda 0.666  top-1 99.47%  top-5 100.00%  (0.9s)
+época  50  perda 0.624  acc treino 100.00%  | val: perda 0.652  top-1 99.47%  top-5 100.00%  (0.9s)
+época  55  perda 0.622  acc treino 100.00%  | val: perda 0.654  top-1 99.47%  top-5 100.00%  (1.0s)
+época  60  perda 0.620  acc treino 100.00%  | val: perda 0.650  top-1 99.47%  top-5 100.00%  (1.0s)
+época  65  perda 0.618  acc treino 100.00%  | val: perda 0.640  top-1 100.00%  top-5 100.00%  (0.9s)
+época  70  perda 0.617  acc treino 100.00%  | val: perda 0.649  top-1 99.47%  top-5 100.00%  (1.0s)
+época  75  perda 0.614  acc treino 100.00%  | val: perda 0.640  top-1 99.47%  top-5 100.00%  (1.0s)
+época  80  perda 0.615  acc treino 100.00%  | val: perda 0.644  top-1 99.47%  top-5 100.00%  (1.0s)
+época  85  perda 0.614  acc treino 100.00%  | val: perda 0.636  top-1 99.47%  top-5 100.00%  (1.0s)
+época  90  perda 0.613  acc treino 100.00%  | val: perda 0.643  top-1 99.47%  top-5 100.00%  (1.0s)
+época  95  perda 0.613  acc treino 100.00%  | val: perda 0.636  top-1 99.47%  top-5 100.00%  (0.9s)
+época 100  perda 0.612  acc treino 100.00%  | val: perda 0.634  top-1 99.47%  top-5 100.00%  (0.9s)
+época 105  perda 0.612  acc treino 100.00%  | val: perda 0.637  top-1 99.47%  top-5 100.00%  (1.0s)
+época 110  perda 0.612  acc treino 100.00%  | val: perda 0.632  top-1 99.47%  top-5 100.00%  (0.9s)
+época 115  perda 0.611  acc treino 100.00%  | val: perda 0.635  top-1 99.47%  top-5 100.00%  (1.0s)
+época 120  perda 0.611  acc treino 100.00%  | val: perda 0.635  top-1 99.47%  top-5 100.00%  (1.0s)
+época 125  perda 0.610  acc treino 100.00%  | val: perda 0.635  top-1 99.47%  top-5 100.00%  (0.9s)
+época 130  perda 0.612  acc treino 100.00%  | val: perda 0.636  top-1 99.47%  top-5 100.00%  (0.9s)
+época 135  perda 0.611  acc treino 100.00%  | val: perda 0.637  top-1 99.47%  top-5 100.00%  (1.0s)
+Parando: 30 épocas sem melhora (early stopping).
+
+Tempo total de treino: 2.3 min (139 épocas)
+Melhor perda val: 0.632 -> /home/piedrorn/Documentos/projetos/libras_simples/experimentos/original_vs_cm/cm_emb_minds_12.pt
+
+Validação do checkpoint salvo:
+  pessoas novas ['minds_12']           100 vídeos  top-1 99.00%  top-5 100.00%
+  outros (pessoa vista no treino ou sem id)    89 vídeos  top-1 100.00%  top-5 100.00%
+  total                                189 vídeos  top-1 99.47%  top-5 100.00%
+
+Pares mais confundidos (verdadeiro -> previsto: vezes):
+  aluno -> esquina: 1
+
+Matriz de confusão (linha = verdadeiro, coluna = previsto):
+         5   6   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ acontecer   0  13   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+     aluno   0   0   4   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0
+   amarelo   0   0   0   9   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+   américa   0   0   0   0   6   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+aproveitar   0   0   0   0   0  11   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+      bala   0   0   0   0   0   0  11   0   0   0   0   0   0   0   0   0   0   0   0   0
+     banco   0   0   0   0   0   0   0  10   0   0   0   0   0   0   0   0   0   0   0   0
+  banheiro   0   0   0   0   0   0   0   0   7   0   0   0   0   0   0   0   0   0   0   0
+   barulho   0   0   0   0   0   0   0   0   0  15   0   0   0   0   0   0   0   0   0   0
+  conhecer   0   0   0   0   0   0   0   0   0   0   6   0   0   0   0   0   0   0   0   0
+   espelho   0   0   0   0   0   0   0   0   0   0   0  14   0   0   0   0   0   0   0   0
+   esquina   0   0   0   0   0   0   0   0   0   0   0   0   5   0   0   0   0   0   0   0
+     filho   0   0   0   0   0   0   0   0   0   0   0   0   0  11   0   0   0   0   0   0
+      maçã   0   0   0   0   0   0   0   0   0   0   0   0   0   0  11   0   0   0   0   0
+      medo   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   5   0   0   0   0
+      ruim   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0  14   0   0   0
+      sapo   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0  10   0   0
+    vacina   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0  10   0
+   vontade   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0  10

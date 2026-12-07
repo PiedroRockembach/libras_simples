@@ -143,7 +143,7 @@ def main():
             nome = os.path.relpath(origem, args.videos)
             if erro:
                 erros += 1
-                print(f"  [erro] {nome}: {erro}")
+                print(f"  [erro] {nome}: {erro}", flush=True)
                 continue
             n, taxa, taxa_rosto = res
             frames += n
@@ -153,7 +153,7 @@ def main():
             print(f"[{feitos}/{len(tarefas)}] {nome}: {n} frames, mão em {taxa:.0%}, "
                   f"rosto em {taxa_rosto:.0%} | "
                   f"{frames / dt:.0f} frames/s, faltam ~{dt / feitos * (len(tarefas) - feitos) / 60:.0f} min"
-                  + aviso)
+                  + aviso, flush=True)   # flush: o log em arquivo mostra cada vídeo na hora
     print(f"\nConcluído em {(time.time() - t0) / 60:.1f} min: {feitos - erros} ok, {erros} erros.")
 
 
