@@ -359,6 +359,9 @@ def main():
     ap.add_argument("--videos-por-classe", type=int, default=50,
                     help="exatamente N vídeos por classe no treino, o resto vai para o teste "
                          "(0 = divisão antiga: --val-sinalizadores + --frac-val)")
+    ap.add_argument("--epocas-fixas", action="store_true",
+                    help="treina todas as --epocas e salva o ÚLTIMO modelo: o teste não escolhe "
+                         "o checkpoint (sem early stopping), então o número final não é otimista")
     args = ap.parse_args()
     torch.manual_seed(0); np.random.seed(0); random.seed(0)
 
@@ -424,11 +427,14 @@ def main():
     # de validação a acurácia anda em degraus e satura cedo; com o critério estrito ">" o arquivo
     # ficava sendo um modelo das primeiras épocas, quase sem treino. A perda é contínua e também
     # melhora quando a probabilidade do certo sobe, o que importa para o limiar da câmera.
-    melhor, sem_melhora = float("inf"), 0
+    # Problema: o conjunto de teste também é a validação, então escolher a época pela perda dele
+    # deixa o número final otimista. Com --epocas-fixas o teste só é observado: o LR cosseno chega
+    # a zero na última época e é esse modelo que fica, qualquer que seja a curva do teste.
+    melhor, ep_melhor, sem_melhora = float("inf"), 0, 0
     duracao_janela = float(np.median([a[2] for a in amostras]))
     t_inicio = time.time()
     prog = Progresso(f"treino {os.path.splitext(os.path.basename(args.saida))[0]}",
-                     args.epocas, args.paciencia)
+                     args.epocas, None if args.epocas_fixas else args.paciencia)
     for ep in range(1, args.epocas + 1):
         modelo.train()
         tot, certos, n = 0.0, 0, 0
@@ -451,21 +457,26 @@ def main():
                         **({"teste: perda": perda_val, "top-1": a1, "top-5": a5} if dl_val else {})},
                    melhorou, 0 if melhorou else sem_melhora + 1)
         if melhorou:
-            melhor, sem_melhora = perda_val, 0
+            melhor, ep_melhor, sem_melhora = perda_val, ep, 0
+        else:
+            sem_melhora += 1
+        if (melhorou and not args.epocas_fixas) or (args.epocas_fixas and ep == args.epocas):
             # Pesos salvos na CPU: o checkpoint abre em qualquer máquina, com ou sem GPU.
             estado = {k: v.detach().cpu() for k, v in modelo.state_dict().items()}
             torch.save({"estado": estado, "classes": classes,
                         "n_features": N_FEATURES, "duracao_janela_s": duracao_janela},
                        args.saida)
-        else:
-            sem_melhora += 1
-            if sem_melhora >= args.paciencia:
-                print(f"Parando: {args.paciencia} épocas sem melhora (early stopping).")
-                break
+        if not args.epocas_fixas and sem_melhora >= args.paciencia:
+            print(f"Parando: {args.paciencia} épocas sem melhora (early stopping).")
+            break
 
     prog.fim()
     print(f"\nTempo total de treino: {(time.time() - t_inicio) / 60:.1f} min ({ep} épocas)")
-    print(f"Melhor perda {'val' if dl_val else 'treino'}: {melhor:.3f} -> {args.saida}")
+    if args.epocas_fixas:
+        print(f"Último modelo (época {ep}) -> {args.saida} | menor perda "
+              f"{'teste' if dl_val else 'treino'}: {melhor:.3f} na época {ep_melhor} (só informativo)")
+    else:
+        print(f"Melhor perda {'val' if dl_val else 'treino'}: {melhor:.3f} (época {ep_melhor}) -> {args.saida}")
     print(f"Janela da câmera: {duracao_janela:.2f}s (mediana da duração dos sinais)")
     if dl_val:
         ck = torch.load(args.saida, map_location=device)

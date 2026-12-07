@@ -217,7 +217,9 @@ vídeo em `dados/brutos/_logs/<fonte>.csv`. Dry run por padrão; idempotente; `-
 - **Tempo**: reamostragem para 32 passos + velocidade (diferença entre frames).
 - **Modelo** `ModeloSinais`: LayerNorm+Linear → Conv1D residual → GRU bidirecional →
   pooling média+máx → Linear. A GRU foi escolhida em vez de Transformer por causa
-  do volume pequeno de dados.
+  do volume pequeno de dados. **Confirmado (2026-12-07, `experimentos/gru_vs_transformer/`)**: 3 rodadas
+  no vocabulário completo, pares de pessoas do MINDS fora (01+02, 05+06, 11+12), pessoa nova top-1
+  GRU 97,0 / 99,0 / 86,0 (média 94,0) x Transformer 99,0 / 97,5 / 87,0 (94,5): empate, fica a GRU.
 - **Augmentation** nos landmarks brutos: espelhamento com troca de mãos, recorte temporal
   de 75–100%, rotação de ±12°, esticamento de ±10%, ruído, apagar a mão em ~5% dos frames.
 - **Tempo real**: janela = mediana da duração dos sinais de treino; o sinal só é aceito
@@ -285,6 +287,8 @@ python cm_4_tempo_real.py --modelo modelo_sinais_cm.pt          # webcam
   (-0,4), onde há só 4 pessoas no treino; perde no MINDS (minds_02 92 x 100). Maiores ganhos (5 rodadas):
   `anterior` 6→13/30, `próxima` 15→22, `oscilar` 25→41/60. Difíceis para todos: `energia` (~16/30),
   `religar` <-> `anterior`, `instável` -> `ruim`. Relatório: [relatorios/2026-12-06_original_vs_cm.md](relatorios/2026-12-06_original_vs_cm.md).
+- Esses números usam o teste para escolher o checkpoint. `--epocas-fixas` (`rodar.sh 65 fixo`) corrige
+  isso; ver "Próximos passos".
 - Relatório (`relatorio_final`, `grupos_teste`): resultado por pessoa de teste e acerto por classe
   numa linha (sempre). Progresso por época: [progresso.py](progresso.py).
 
@@ -302,20 +306,46 @@ classe:
 4. O custo de treino cresce com o nº de classes: `repeticoes` (32) amostras por classe por época
    = ~34 mil amostras/época. Na GPU, ~5–9 s por época (ver "Desempenho medido").
 
-### Caminhos a avaliar (discutir com o usuário antes de implementar)
-- **Baseline sem treino: k-NN com DTW** sobre as features. Funciona com 1 exemplo por
-  classe e serve de referência.
-- **Metric learning / few-shot**: treinar a rede para produzir um *embedding* (triplet
-  loss, ArcFace ou redes prototípicas) e classificar pelo vizinho mais próximo. É a
-  abordagem padrão para "muitas classes, pouquíssimos exemplos", e permite adicionar
-  sinais novos sem re-treinar.
-- **Avaliação realista**: gravar 2–3 vídeos próprios para um subconjunto (ex.: 50 sinais)
-  e usar só como teste; reportar top-1 e top-5.
-- **Reduzir o escopo do tempo real**: um vocabulário ativo menor (ex.: 20–100 sinais)
-  facilita o reconhecimento ao vivo.
-- **Pré-treino em datasets públicos de Libras** com vários sinalizantes por sinal
-  (ex.: V-Librasil, MINDS-Libras). O dataset atual vem do canal Incluir Tecnologia, não deles.
-- Adicionar uma classe `_nada` (pessoa parada ou gesticulando sem sinalizar).
+### Próximos passos (priorizados em 2026-12-07, a partir de todos os experimentos)
+Leitura dos resultados até aqui: o que decide o acerto em pessoa nova é **quantas pessoas o treino
+viu por sinal** (11 no MINDS: 98 a 100%; 4 na EQT: 77 a 84%; 1 na Incluir: 38 a 54% nos 13 vídeos
+"outros"), não a arquitetura (GRU = Transformer) nem, com muitas pessoas, o método (CM só ganha
+com poucas). Ordem combinada com o usuário:
+1. **Feito (2026-12-07): o teste não escolhe mais o checkpoint.** `--epocas-fixas` no `2_treinar.py`
+   e no `cm_3_treinar_sinais.py` (treina as 150 épocas, LR cosseno até zero, salva o último modelo;
+   a perda do teste por época só é impressa). Escolhido no lugar de uma pessoa de validação porque
+   a EQT cairia de 4 para 3 pessoas no treino e os números deixariam de comparar com os antigos.
+   **Pendente rodar** na máquina Linux: `bash experimentos/original_vs_cm/rodar.sh 65 fixo` (~1,5 h,
+   logs `c65_fixo_*`) e `comparar.py 65 fixo`. Pergunta: a vantagem de +5,5 pontos do CM prob na
+   EQT se mantém sem a escolha otimista?
+2. **Teste com o usuário na câmera, gravado.** Gravar os 65 sinais 2 ou 3 vezes (webcam, 640×480, os
+   vídeos de referência como guia) numa pasta só de teste, nunca no treino; rodar os 4 modelos com
+   `--camera video.mp4 --sem-janela` e reportar top-1/top-5. Mede a troca estúdio -> webcam, a maior
+   incógnita (nenhum modelo foi testado assim), e serve para ajustar o `--limiar` 0,7 (em 2026-11-16
+   só 120 de 179 acertos passavam dele). Precisa de um modo de avaliação por vídeo no `3_tempo_real.py`
+   / `cm_4_tempo_real.py` (hoje eles só mostram a predição na tela).
+3. **Ensemble original + CM prob.** Média das probabilidades dos dois modelos, cada um treinado
+   sozinho; diferente de juntar as features (CM + originais), que piorou, provavelmente por dar mais
+   entrada para decorar as 4 pessoas da EQT (hipótese não testada). Os erros são complementares
+   (original melhor no MINDS, CM nas configurações: grupo já/ainda/anterior/próxima 73 -> 93/120).
+   Só inferência sobre os `.pt` das 5 rodadas: barato. Fazer com os modelos do passo 1.
+4. **Vocabulário grande com o V-LIBRASIL** (o problema de fundo desta seção). Os 3 articuladores por
+   palavra permitem, pela primeira vez, avaliar ~1160 classes com uma pessoa fora do treino
+   (`--val-sinalizadores vlibrasil_3`, `--videos-por-classe 0`). Ordem: (a) **k-NN com DTW** sobre
+   as features, sem treino, como referência; (b) **embedding** (redes prototípicas ou ArcFace)
+   treinado nas classes com várias pessoas (MINDS, EQT, V-LIBRASIL) e avaliado em classes que
+   ficaram fora do treino do embedding, para crescer o vocabulário sem retreinar e sem softmax de
+   1000+ saídas. Antes, conferir se o `PASSO_FRAMES = 2` basta (velocidade restante de 1,8x a 4,4x
+   por palavra). Mudança estrutural: apresentar plano antes.
+5. **Classe `_nada`** antes do uso ao vivo: alguns minutos do usuário parado, ajeitando o cabelo,
+   falando sem sinalizar. Sem ela qualquer gesto vira o sinal mais parecido.
+6. **Medir o rosto** (menor prioridade): original com e sem as features de rosto nas 5 rodadas do
+   vocabulário de 65, antes de investir na linha de base de blendshapes por pessoa.
+- Fora da lista por não mudar o quadro: incluir o Kinect (mesmas pessoas do Canon) e o Libras-UFPel
+  Corpus (PROPOR 2026; ainda não liberado: só 1.200 frases contínuas, por repositório de acesso
+  controlado; contato no PDF em `artigos/`).
+- Outros sinais difíceis para todos os métodos (pistas de feature faltando ou vídeo ambíguo):
+  `energia` (~16/30), `religar` <-> `anterior`, `instável` -> `ruim`.
 
 ## Estado / avisos
 - **Treino com Incluir + MINDS Canon (2026-11-16)**, Kinect fora, validação = sinalizantes 11 e 12:

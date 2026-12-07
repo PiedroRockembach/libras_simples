@@ -107,8 +107,9 @@ que mais features com só 4 pessoas no treino facilitem ao modelo decorar as pes
 ## Limitações
 
 - O conjunto de teste também escolhe o checkpoint, pelo early stopping na perda de teste. Isso
-  deixa os números um pouco otimistas, para todas as variantes por igual. Uma pessoa separada só
-  para validação resolveria isso.
+  deixa os números um pouco otimistas, para todas as variantes por igual. A correção é treinar um
+  número fixo de épocas e avaliar o último modelo (`--epocas-fixas`, `rodar.sh 65 fixo`), adicionada
+  em 2026-12-07 e ainda não rodada.
 - No MINDS foram testadas 5 das 12 pessoas.
 - Os vídeos do MINDS e da EQT-UECE são de estúdio, com câmera fixa. Nenhum modelo foi testado com
   webcam.

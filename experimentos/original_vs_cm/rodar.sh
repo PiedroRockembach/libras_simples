@@ -5,6 +5,8 @@
 #
 #   bash experimentos/original_vs_cm/rodar.sh       # 20 classes do MINDS (50 vídeos/classe no treino)
 #   bash experimentos/original_vs_cm/rodar.sh 65    # 20 do MINDS + 45 da EQT-UECE (classes_ativas_65.txt)
+#   bash experimentos/original_vs_cm/rodar.sh 65 fixo   # idem, com --epocas-fixas: sem early stopping, o
+#                                                       # teste não escolhe o checkpoint (logs c65_fixo_*)
 #
 # No vocabulário de 65, cada rodada tira 1 pessoa do MINDS e 1 da EQT-UECE, inteiras, e o resto
 # todo vai para o treino (--videos-por-classe 0; o DatasetSinais já equilibra as classes por época).
@@ -17,6 +19,7 @@ RAIZ="$(cd "$E/../.." && pwd)"
 PY=("$RAIZ/.venv/bin/python" -u)          # -u: logs sem buffer, dá para seguir com tail -f
 export GLOG_minloglevel=2
 VOCAB="${1:-20}"
+MODO="${2:-}"
 case $VOCAB in
   20) CLASSES=classes_ativas.txt;    DIV=(--videos-por-classe 50); PRE=""
       RODADAS=("minds_12" "minds_01" "minds_05"); NOMES=("minds_12" "minds_01" "minds_05") ;;
@@ -24,15 +27,20 @@ case $VOCAB in
       # 5 rodadas = validação cruzada nas 5 pessoas da EQT-UECE (r4 e r5 adicionadas em 2026-12-07)
       RODADAS=("minds_12 eqt_5" "minds_01 eqt_1" "minds_05 eqt_3" "minds_02 eqt_2" "minds_06 eqt_4")
       NOMES=("r1" "r2" "r3" "r4" "r5") ;;
-  *)  echo "uso: $0 [20|65]"; exit 2 ;;
+  *)  echo "uso: $0 [20|65] [fixo]"; exit 2 ;;
 esac
-P=~/.cache/claude-progress/libras-original-vs-cm-$VOCAB.json
+case $MODO in
+  "")   FIXAS=() ;;
+  fixo) FIXAS=(--epocas-fixas); PRE="${PRE}fixo_" ;;
+  *)    echo "uso: $0 [20|65] [fixo]"; exit 2 ;;
+esac
+P=~/.cache/claude-progress/libras-original-vs-cm-$VOCAB${MODO:+-$MODO}.json
 mkdir -p ~/.cache/claude-progress
 cd "$RAIZ"
 INICIO=$(date -Iseconds); FEITOS=0; TOTAL=$((2 + 4 * ${#RODADAS[@]}))
 progresso() {
-  printf '{"name":"Original x CM, %s classes","done":%d,"total":%d,"unit":"etapas","started_at":"%s","updated_at":"%s","status":"%s"}\n' \
-    "$VOCAB" "$FEITOS" "$TOTAL" "$INICIO" "$(date -Iseconds)" "$1" > "$P"
+  printf '{"name":"Original x CM, %s classes %s","done":%d,"total":%d,"unit":"etapas","started_at":"%s","updated_at":"%s","status":"%s"}\n' \
+    "$VOCAB" "$MODO" "$FEITOS" "$TOTAL" "$INICIO" "$(date -Iseconds)" "$1" > "$P"
 }
 progresso running
 
@@ -53,7 +61,7 @@ FEITOS=2; progresso running
 # 2) 4 variantes x 3 rodadas, 2 treinos por vez (o gargalo é a CPU).
 # WORKERS: processos de dados POR treino (2 treinos em paralelo). Cada um carrega o PyTorch e uma
 # cópia dos dados: com 8, os 2 treinos de 65 classes passaram de 10 GB de RAM (2026-12-06).
-COMUM=(--landmarks dados/landmarks --lote 128 --workers "${WORKERS:-8}" --classes "$CLASSES" "${DIV[@]}")
+COMUM=(--landmarks dados/landmarks --lote 128 --workers "${WORKERS:-8}" --classes "$CLASSES" "${DIV[@]}" "${FIXAS[@]}")
 treinar() {  # variante nome pessoas...
   local v=$1 nome=$2; shift 2
   local saida="$E/${PRE}${v}_${nome}"
@@ -80,4 +88,4 @@ for i in "${!RODADAS[@]}"; do
   done
 done
 progresso done
-echo "Pronto. Agora: ${PY[0]} experimentos/original_vs_cm/comparar.py $VOCAB"
+echo "Pronto. Agora: ${PY[0]} experimentos/original_vs_cm/comparar.py $VOCAB $MODO"

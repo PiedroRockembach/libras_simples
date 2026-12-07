@@ -122,6 +122,9 @@ python 3_tempo_real.py --modelo modelo_sinais.pt
 - O `2_treinar.py` usa, por padrão, exatamente 50 vídeos por classe no treino e manda o resto para o
   teste, com a pessoa `minds_12` inteira fora do treino. O relatório final mostra o top-1 e o top-5
   por grupo; o número que importa é o **"pessoas novas"**.
+- Por padrão o checkpoint é a época com a menor perda no teste (early stopping), o que deixa o
+  número um pouco otimista. Para uma medida honesta, `--epocas-fixas` treina todas as `--epocas` e
+  avalia o último modelo (vale também para o `cm_3_treinar_sinais.py`).
 - No `3_tempo_real.py`, `q` sai e `c` limpa a frase. Capture a câmera em 640×480 para ter um fps bom.
 - Acompanhamento: os treinos (`2_treinar.py`, `cm_2`, `cm_3`) imprimem uma linha por época com
   barra, métricas, ★ quando o checkpoint melhora, contagem do early stopping e tempo restante, e
@@ -153,7 +156,8 @@ python cm_4_tempo_real.py --modelo modelo_sinais_cm.pt
 
 ## 5. Resultados
 
-Comparação pareada em `experimentos/original_vs_cm/` (`rodar.sh [20|65]`, depois `comparar.py [20|65]`):
+Comparação pareada em `experimentos/original_vs_cm/` (`rodar.sh [20|65] [fixo]`, depois `comparar.py [20|65] [fixo]`;
+`fixo` = `--epocas-fixas`, logs com prefixo próprio):
 3 rodadas (5 no vocabulário 65), cada uma com pessoas diferentes só no teste; mesma divisão e mesmas seeds em todas as
 variantes. Top-1 médio na pessoa nunca vista (2026-12-06):
 
@@ -166,7 +170,8 @@ variantes. Top-1 médio na pessoa nunca vista (2026-12-06):
 
 Com 20 classes e 10+ pessoas no treino, tudo satura. Com 65 (5 rodadas, uma por pessoa da EQT-UECE),
 o CM prob ganha do original na EQT-UECE em 4 das 5 pessoas e empata na quinta, onde só há 4 pessoas
-no treino, e perde 3,4 pontos no MINDS. Relatório: [relatorios/](relatorios/). O teste também escolhe o checkpoint, o que infla todas as variantes por igual.
+no treino, e perde 3,4 pontos no MINDS. Relatório: [relatorios/](relatorios/). O teste também escolhe o checkpoint, o que infla todas as variantes por igual; a medida sem isso
+é `rodar.sh 65 fixo` (ainda não rodada).
 
 ## 6. Problemas conhecidos
 
